@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="30 天中国债券交易员模拟游戏；银行间询价、交易所国债限价交易与合成教学行情。">
+<meta name="theme-color" content="#101816">
+<title>盘中 v1.0.0 · 中国债券交易员模拟</title>
+<style>
+:root{--bg:#101816;--panel:#17211e;--panel2:#1d2925;--line:#34443d;--text:#e7ece5;--muted:#94a49a;--faint:#62766c;--green:#8ee0b0;--orange:#f1b66b;--red:#ef8676;--blue:#90c7dc;--paper:#e8e3d7;--ink:#1f2c27;--shadow:0 18px 44px #0005;--mono:"Cascadia Code","Microsoft YaHei UI",Consolas,monospace;--sans:"Microsoft YaHei UI","PingFang SC",Arial,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:var(--mono)}body{padding:18px;background:radial-gradient(ellipse at 58% 14%,#26372f 0,#111a17 46%,#0b100e 100%)}button,select,input{font:inherit}button{cursor:pointer}.app{max-width:1480px;margin:auto;display:grid;gap:12px}.top{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 12px;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:13px}.mark{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--green);color:var(--green);font-size:20px;transform:rotate(45deg)}.mark span{transform:rotate(-45deg)}.brand h1{font:700 19px var(--sans);margin:0 0 3px;letter-spacing:.04em}.brand p{font-size:9px;letter-spacing:.16em;color:var(--muted);margin:0}.top-right{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:11px}.sim-chip,.phase-chip{padding:6px 9px;border:1px solid #506058;background:#17211e}.sim-chip{color:var(--orange)}.reset{border:1px solid var(--line);background:transparent;color:var(--text);padding:7px 11px}.reset:hover{border-color:var(--green);color:var(--green)}
+.ticker{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);background:#131d19;box-shadow:var(--shadow)}.ticker-cell{padding:10px 13px;border-right:1px solid #2a3932;min-width:0}.ticker-cell:last-child{border:0}.ticker-cell small{display:block;color:var(--muted);font-size:9px;letter-spacing:.12em;margin-bottom:5px}.ticker-cell b{font-size:15px;font-variant-numeric:tabular-nums}.ticker-cell i{font-style:normal;font-size:10px;color:var(--green);margin-left:7px}.ticker-cell .warm{color:var(--orange)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 332px;gap:12px;min-height:630px}.desk,.side-card{border:1px solid var(--line);background:linear-gradient(180deg,#18231f,#141d19);box-shadow:var(--shadow)}.desk{padding:14px;display:grid;grid-template-rows:auto 220px minmax(0,1fr);gap:12px;min-width:0}.venue-row{display:flex;align-items:center;justify-content:space-between;gap:12px}.venue-switch{display:flex;gap:6px}.venue-tab{border:1px solid var(--line);background:#111a16;color:var(--muted);padding:10px 15px;min-width:140px;text-align:left}.venue-tab b{display:block;font:600 14px var(--sans);color:inherit}.venue-tab small{font-size:9px;display:block;margin-top:4px;color:var(--faint)}.venue-tab.active{background:#213129;border-color:var(--green);color:var(--green);box-shadow:inset 0 -2px var(--green)}.venue-tab.active small{color:#a9cdb4}.venue-note{text-align:right;font-size:10px;line-height:1.6;color:var(--muted);max-width:45ch}.venue-note strong{color:var(--orange);font-weight:500}
+.upper{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(250px,.9fr);gap:10px;min-height:0}.chart,.pulse-card{border:1px solid #34443d;background:#111a16;padding:11px 13px;min-width:0}.section-head{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:10px;letter-spacing:.08em}.section-head b{color:var(--green);font-weight:500;letter-spacing:0}.curve{width:100%;height:174px;display:block;margin-top:6px}.pulse-card{display:flex;flex-direction:column}.pulse-card h2{font:600 13px var(--sans);margin:10px 0 5px}.pulse-card p{margin:0;color:var(--muted);font:11px/1.7 var(--sans)}.signal{display:flex;align-items:flex-start;gap:8px;padding:9px 10px;margin-top:auto;background:#1c2a24;border-left:2px solid var(--orange);font:10px/1.5 var(--sans);color:#ced9ce}.signal .lamp{width:6px;height:6px;margin-top:4px;border-radius:50%;background:var(--orange);box-shadow:0 0 9px var(--orange)}
+.workbench{border:1px solid #3a4c43;background:#121b17;min-height:0}.work-head{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border-bottom:1px solid var(--line)}.work-head h2{font:600 14px var(--sans);margin:0}.work-head small{display:block;color:var(--muted);font:9px var(--mono);margin-top:4px}.step-count{color:var(--muted);font-size:10px}.step-count b{color:var(--orange);font-size:13px}.venue-content{padding:13px;min-height:320px}.interbank-grid{display:grid;grid-template-columns:minmax(230px,.9fr) minmax(290px,1.1fr);gap:12px}.ticket{background:var(--paper);color:var(--ink);padding:15px 16px 13px;position:relative;min-height:272px;border-left:5px solid #c49a61;box-shadow:0 8px 18px #0003}.ticket:after{content:"";position:absolute;right:0;top:0;border-top:20px solid #cfc6b4;border-left:20px solid transparent}.ticket-top{display:flex;justify-content:space-between;color:#65746a;font-size:9px;letter-spacing:.08em}.ticket h3{font:700 18px var(--sans);margin:20px 0 4px}.ticket .code{font-size:10px;color:#64736a}.ticket-side{display:flex;align-items:center;gap:8px;margin:13px 0 8px}.side-pill{padding:4px 7px;background:#32463a;color:#e3f0e3;font:600 10px var(--sans)}.urgency{font-size:10px;color:#966c36}.ticket-meta{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:13px;padding-top:10px;border-top:1px solid #c2baaa;font-size:10px;color:#59685e}.ticket-meta b{display:block;color:#29372f;font-weight:600;margin-top:3px}.client-msg{font:italic 11px/1.5 var(--sans);color:#52645a;margin-top:15px}.quote-box{border:1px solid var(--line);background:#19231f;padding:14px;display:flex;flex-direction:column;gap:11px}.quote-intro{font:11px/1.5 var(--sans);color:var(--muted)}.quote-price{display:flex;justify-content:space-between;align-items:end}.quote-price small{display:block;color:var(--muted);font-size:9px;margin-bottom:5px}.quote-price strong{font-size:24px;color:var(--green);font-variant-numeric:tabular-nums}.quote-price .midprice{text-align:right}.quote-price .midprice strong{font-size:15px;color:var(--text)}.range-row{display:grid;grid-template-columns:105px 1fr 45px;gap:10px;align-items:center;font-size:10px;color:var(--muted)}input[type=range]{width:100%;accent-color:var(--green)}.price-hint{display:flex;justify-content:space-between;color:var(--faint);font-size:9px}.price-breakdown{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:9px;background:#111a16;border:1px solid #2c3933}.price-breakdown small{display:block;color:var(--muted);font-size:8px;margin-bottom:4px}.price-breakdown b{font-size:10px;font-variant-numeric:tabular-nums}.quote-actions{display:flex;gap:8px;margin-top:auto}.primary,.secondary,.danger-btn{border:1px solid var(--green);background:#254535;color:#dff4e5;padding:10px 13px;font:600 11px var(--sans)}.primary{flex:1}.primary:hover{background:#316346}.secondary{border-color:#52645b;background:#1b2621;color:var(--muted)}.danger-btn{border-color:#815a46;background:#38281f;color:#f1bd87}.feedback{min-height:16px;color:var(--orange);font:10px var(--sans)}.empty-state{padding:30px 20px;text-align:center;color:var(--muted);font:12px/1.8 var(--sans)}
+.exchange-grid{display:grid;grid-template-columns:minmax(290px,1.1fr) minmax(280px,.9fr);gap:12px}.book-card,.order-card{border:1px solid var(--line);background:#19231f;padding:12px}.book-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.book-title b{font:600 13px var(--sans)}.book-title small{font-size:9px;color:var(--muted)}.book-table{width:100%;border-collapse:collapse;font-size:10px;font-variant-numeric:tabular-nums}.book-table th{font-weight:400;color:var(--faint);text-align:right;padding:5px;border-bottom:1px solid #34443d}.book-table td{text-align:right;padding:6px 5px;border-bottom:1px solid #26332d}.book-table td:first-child,.book-table th:first-child{text-align:left}.book-table .ask{color:var(--red)}.book-table .bid{color:var(--green)}.depth{height:5px;background:#27342e;margin-top:4px}.depth i{display:block;height:100%;background:#42755c}.spread-mid{text-align:center;color:var(--muted);font-size:9px;padding:5px}.book-foot{font-size:9px;color:var(--faint);margin-top:8px}.order-card{display:flex;flex-direction:column;gap:10px}.order-card h3{font:600 13px var(--sans);margin:0}.side-select{display:grid;grid-template-columns:1fr 1fr;gap:6px}.side-select button{padding:8px;border:1px solid var(--line);background:#111a16;color:var(--muted)}.side-select button.selected.buy{border-color:var(--green);color:var(--green);background:#1d3227}.side-select button.selected.sell{border-color:var(--red);color:var(--red);background:#352320}.order-price{display:flex;align-items:end;justify-content:space-between}.order-price small{display:block;color:var(--muted);font-size:9px;margin-bottom:4px}.order-price strong{font-size:20px;color:var(--text);font-variant-numeric:tabular-nums}.select-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.select-field label{display:block;color:var(--muted);font-size:9px;margin-bottom:5px}.select-field select{width:100%;padding:8px;background:#101916;color:var(--text);border:1px solid var(--line)}.order-card .primary{margin-top:auto}.resting{padding:8px;background:#172820;border:1px solid #3c624a;color:#b9e4c5;font-size:10px;line-height:1.6}.rule-note{padding:8px 10px;background:#111a16;border-left:2px solid var(--blue);color:var(--muted);font:9px/1.6 var(--sans)}
+.side{display:grid;grid-template-rows:auto auto 1fr;gap:12px;min-height:0}.side-card{padding:13px}.side-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}.side-title h2{font:600 13px var(--sans);margin:0}.side-title span{color:var(--muted);font-size:9px}.risk-number{font-size:22px;color:var(--green);font-variant-numeric:tabular-nums}.risk-number.danger{color:var(--red)}.risk-unit{font-size:9px;color:var(--muted)}.risk-track{height:6px;background:#2a3731;margin:9px 0}.risk-track i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--orange))}.positions{width:100%;border-collapse:collapse;font-size:9px}.positions th{text-align:left;font-weight:400;color:var(--faint);padding:5px 0}.positions td{padding:6px 0;border-top:1px solid #2b3932;font-variant-numeric:tabular-nums}.positions td:last-child{text-align:right}.positions .pos{color:var(--green)}.positions .neg{color:var(--red)}.pnl-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pnl-tile{background:#111a16;padding:9px}.pnl-tile small{display:block;color:var(--muted);font-size:9px;margin-bottom:6px}.pnl-tile b{font-size:14px;font-variant-numeric:tabular-nums}.pnl-tile .good{color:var(--green)}.pnl-tile .bad{color:var(--red)}.news-list{display:flex;flex-direction:column;gap:9px}.news-item{padding-left:10px;border-left:1px solid #52645a;color:var(--muted);font:10px/1.5 var(--sans)}.news-item b{display:block;color:var(--text);font-size:9px;margin-bottom:2px}.news-item.latest{border-color:var(--orange)}.news-item.latest b{color:var(--orange)}.news-item .small{font-size:8px;color:var(--faint)}
+.bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;border:1px solid var(--line);background:#141e19;color:var(--muted);font-size:9px}.bottom strong{color:var(--text);font-weight:500}.bottom button{background:transparent;border:1px solid #52645a;color:var(--muted);padding:7px 10px}.bottom button:hover{border-color:var(--orange);color:var(--orange)}.overlay{display:none;position:fixed;inset:0;background:#080d0be8;z-index:5;place-items:center;padding:20px}.overlay.on{display:grid}.result{width:min(480px,100%);background:#1a2520;border:1px solid #71877a;padding:24px;box-shadow:0 24px 80px #0009}.result h2{font:700 23px var(--sans);margin:0 0 5px}.result p{color:var(--muted);font:11px/1.6 var(--sans);margin:0 0 14px}.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.result-grid div{padding:9px;background:#121a16}.result-grid small{display:block;color:var(--muted);font-size:9px;margin-bottom:4px}.result-grid b{font-size:14px}.result button{margin-top:14px;width:100%}
+.campaign{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:15px;align-items:center;padding:10px 13px;border:1px solid #3a5144;background:linear-gradient(100deg,#1b2a22,#17211e 62%,#202b23);box-shadow:var(--shadow)}.campaign-meta{display:flex;align-items:center;gap:10px}.day-badge{min-width:54px;padding:7px 8px;text-align:center;border:1px solid #608069;color:var(--green);font-size:11px}.campaign-title b,.mission b{display:block;font:600 12px var(--sans);color:var(--text)}.campaign-title small,.mission small{display:block;margin-top:4px;color:var(--muted);font:9px var(--sans)}.career-progress{height:4px;margin-top:7px;background:#2a3731}.career-progress i{display:block;height:100%;background:var(--green)}.mission{padding-left:15px;border-left:1px solid #405046}.mission b{color:var(--orange)}.mission-progress{display:flex;align-items:center;gap:8px;margin-top:6px}.mission-progress .career-progress{flex:1;margin:0}.mission-progress small{margin:0}.week-note{display:block;color:var(--blue)!important;margin-top:7px!important;font:9px/1.4 var(--sans)!important}.campaign-tools{text-align:right;color:var(--muted);font:9px/1.6 var(--sans)}.campaign-tools b{color:var(--blue);font-weight:500}.choice-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.choice-card{border:1px solid #405148;background:#121a16;color:var(--text);padding:12px;text-align:left;min-height:112px}.choice-card:hover,.choice-card.selected{border-color:var(--green);background:#203229}.choice-card b{display:block;color:var(--green);font:600 12px var(--sans);margin-bottom:7px}.choice-card span{display:block;color:var(--muted);font:10px/1.6 var(--sans)}.checkpoint{font:10px/1.6 var(--sans);color:var(--muted);padding:10px;background:#121a16;border-left:2px solid var(--orange)}.result{max-height:calc(100vh - 40px);overflow:auto}.primary:disabled{opacity:.4;cursor:not-allowed}.archive-list{display:flex;flex-direction:column;gap:7px;margin:14px 0}.archive-row{display:block;padding:10px;background:#121a16;border:1px solid #2e3c34;font:10px/1.5 var(--sans);color:var(--muted)}.archive-row summary{display:grid;grid-template-columns:1fr auto;gap:8px;cursor:pointer;list-style:none}.archive-row summary::-webkit-details-marker{display:none}.archive-row summary strong{color:var(--green)}.archive-row b{display:block;color:var(--text);font-size:11px}.trust-meter{display:inline-block;width:38px;height:4px;margin-right:5px;background:#2a3731;vertical-align:middle}.trust-meter i{display:block;height:100%;background:var(--green)}.history-table{width:100%;border-collapse:collapse;font:9px var(--mono);margin:12px 0 16px}.history-table th,.history-table td{text-align:left;padding:7px 5px;border-bottom:1px solid #2e3c34}.history-table th{color:var(--muted);font-weight:400}.history-table td:last-child,.history-table th:last-child{text-align:right}.archive-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.archive-actions button{width:100%;margin:0}.local-note{padding:9px 10px;background:#111a16;border-left:2px solid var(--blue);color:var(--muted);font:10px/1.5 var(--sans)}
+@media(max-width:1100px){body{padding:10px}.layout{grid-template-columns:minmax(0,1fr) 290px}.desk{grid-template-rows:auto 190px minmax(0,1fr)}.upper{grid-template-columns:1fr 260px}.curve{height:145px}.interbank-grid,.exchange-grid{grid-template-columns:1fr}.ticket{min-height:220px}.side{grid-template-rows:auto auto minmax(180px,1fr)}}
+@media(max-width:760px){.top{align-items:flex-start}.top-right{gap:5px;flex-wrap:wrap;justify-content:flex-end}.phase-chip{display:none}.ticker{grid-template-columns:1fr 1fr}.ticker-cell:nth-child(2){border-right:0}.ticker-cell:nth-child(-n+2){border-bottom:1px solid #2a3932}.layout{grid-template-columns:1fr;min-height:0}.desk{grid-template-rows:auto auto auto;padding:9px}.venue-row{align-items:flex-start;flex-direction:column}.venue-note{text-align:left;max-width:none}.venue-tab{min-width:0;padding:8px 10px}.upper{grid-template-columns:1fr}.curve{height:130px}.pulse-card{min-height:160px}.venue-content{padding:8px}.interbank-grid,.exchange-grid{grid-template-columns:1fr}.ticket{min-height:210px}.side{grid-template-columns:1fr 1fr;grid-template-rows:auto auto}.side-card:last-child{grid-column:1/-1}.bottom{align-items:flex-start;flex-direction:column}.work-head{align-items:flex-start;gap:8px}}
+@media(max-width:760px){.campaign{grid-template-columns:1fr 1fr;gap:9px}.mission{grid-column:1/-1;grid-row:2;border-left:0;border-top:1px solid #405046;padding:8px 0 0}.campaign-tools{font-size:8px}.choice-grid{grid-template-columns:1fr}.choice-card{min-height:0}}
+@media(min-width:761px){.ticker{grid-template-columns:repeat(5,1fr)}}.risk-unit.danger{color:var(--red)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><div class="mark"><span>债</span></div><div><h1>模拟固收交易台</h1><p>CHINA BOND DESK / SIMULATED SESSION</p></div></div>
+    <div class="top-right"><span class="sim-chip" id="profileName" aria-live="polite" title="存档状态">本机档案 · 检查中</span><span class="phase-chip" id="clock">09:18 早盘</span><button class="reset" id="profile">生涯档案</button></div>
+  </header>
+  <section class="ticker" id="ticker"></section>
+  <section class="campaign" id="campaign"></section>
+  <main class="layout">
+    <section class="desk">
+      <div class="venue-row">
+        <div class="venue-switch" role="tablist" aria-label="交易市场">
+          <button class="venue-tab active" data-venue="interbank"><b>银行间</b><small>询价 / 双边报价</small></button>
+          <button class="venue-tab" data-venue="exchange"><b>交易所</b><small>竞价 / 限价委托</small></button>
+        </div>
+        <div class="venue-note" id="venueNote"></div>
+      </div>
+      <div class="upper">
+        <section class="chart"><div class="section-head"><span>国债收益率曲线 · 模拟</span><b id="curveMove">盘中待更新</b></div><svg class="curve" viewBox="0 0 600 190" preserveAspectRatio="none" aria-label="中国国债收益率曲线"><defs><linearGradient id="curveFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8ee0b0" stop-opacity=".25"/><stop offset="1" stop-color="#8ee0b0" stop-opacity="0"/></linearGradient></defs><g stroke="#304039" stroke-width="1"><path d="M35 34H580M35 75H580M35 116H580M35 157H580"/><path d="M105 20V162M280 20V162M465 20V162" stroke-dasharray="3 5"/></g><path id="curveArea" fill="url(#curveFill)" d=""/><path id="curveLine" fill="none" stroke="#8ee0b0" stroke-width="2.5" d=""/><g id="curveLabels" fill="#cbd7cc" font-family="monospace" font-size="10"></g><g fill="#91a298" font-family="monospace" font-size="9"><text x="87" y="181">1Y</text><text x="265" y="181">5Y</text><text x="450" y="181">10Y</text></g></svg></section>
+        <section class="pulse-card"><div class="section-head"><span>盘面线索</span><b id="signalTag">市场流</b></div><h2 id="eventTitle"></h2><p id="eventDetail"></p><div class="signal"><i class="lamp"></i><span id="signalText"></span></div></section>
+      </div>
+      <section class="workbench">
+        <div class="work-head"><div><h2 id="workTitle"></h2><small id="workSub"></small></div><div class="step-count">已处理 <b id="progress">0</b> / <span id="total">4</span></div></div>
+        <div class="venue-content" id="venueContent"></div>
+      </section>
+    </section>
+    <aside class="side">
+      <section class="side-card"><div class="side-title"><h2>组合风险</h2><span>净 DV01 · 元 / bp</span></div><div class="risk-number" id="dv01">¥0</div><div class="risk-unit" id="riskLimitText">DV01 限额 ¥80,000 / bp</div><div class="risk-track"><i id="riskBar"></i></div><table class="positions"><thead><tr><th>持仓券</th><th>面额</th><th>浮动损益</th></tr></thead><tbody id="positions"></tbody></table></section>
+      <section class="side-card"><div class="side-title"><h2>当日损益</h2><span id="serviceRate">客户服务 0%</span></div><div class="pnl-grid"><div class="pnl-tile"><small>价差贡献</small><b id="spreadPnl">¥0</b></div><div class="pnl-tile"><small>持仓盯市</small><b id="markPnl">¥0</b></div><div class="pnl-tile"><small>已实现盯市</small><b id="realizedPnl">¥0</b></div><div class="pnl-tile"><small>净损益</small><b id="netPnl">¥0</b></div></div><div class="pnl-tile" style="margin-top:8px"><small>30 日累计损益</small><b id="careerPnl">¥0</b></div></section>
+      <section class="side-card"><div class="side-title"><h2>交易日志</h2><span>最新在下</span></div><div class="news-list" id="log"></div></section>
+    </aside>
+  </main>
+  <footer class="bottom"><div><strong id="footerStatus">上午盘 · 先看市场线索，再处理客户询价。</strong><br><span>银行间与交易所使用不同成交流程；行情、信用事件和利差均为合成演练，不连接真实交易系统。</span></div><button id="closeDay">收盘复盘</button></footer>
+</div>
+<div class="overlay" id="overlay"><div class="result" id="result"></div></div>
+<script src="./market-engine.js"></script>
+<script src="./case-library.js"></script>
+<script>
+(()=>{
+const EX_TICK=.001, IB_STEP=.001, LIMIT=80000, CAMPAIGN_DAYS=30, EXCHANGE_ACTIONS=6;
+const bondDefs={
+  ibGov:{name:"26附息国债11（10Y）",code:"模拟券 · IB-26011",venue:"ib",clean:100.128,accrued:.386,yield:1.842,duration:8.93,faceInit:30000000},
+  ibPolicy:{name:"26国开08（5Y）",code:"模拟券 · IB-26008",venue:"ib",clean:99.684,accrued:.412,yield:2.014,duration:4.78,faceInit:20000000},
+  shGov:{name:"26国债18（3Y）",code:"模拟券 · SH-26018",venue:"ex",clean:100.046,accrued:.228,yield:1.764,duration:3.12,faceInit:20000000}
+};
+const eventPool=[
+ {title:"公开市场操作续作",detail:"逆回购净投放高于到期量，短端资金面转松。",signal:"经纪盘面：利率债买盘略占优，10Y券询价回暖。",curveShiftBp:{"1Y":-.9,"5Y":-.8,"10Y":-1},fundingShiftBp:-.7,flowBias:1,flowLabel:"配置买盘"},
+ {title:"国债供给预期抬升",detail:"市场关注后续发行节奏，长端收益率承压。",signal:"经纪盘面：长端卖盘增加，买方报价趋谨慎。",curveShiftBp:{"1Y":.25,"5Y":.75,"10Y":1.25},fundingShiftBp:.1,flowBias:-1,flowLabel:"供给卖盘"},
+ {title:"月末资金需求显现",detail:"缴款与跨月需求升温，短端资金利率波动扩大。",signal:"经纪盘面：短券换手加快，长端方向暂不明朗。",curveShiftBp:{"1Y":.65,"5Y":.4,"10Y":.25},fundingShiftBp:.75,flowBias:-1,flowLabel:"资金面卖盘"},
+ {title:"经济数据低于预期",detail:"增长数据偏弱，市场重新评估宽松预期。",signal:"经纪盘面：长端买盘回流，机构开始询价加仓。",curveShiftBp:{"1Y":-.4,"5Y":-.7,"10Y":-.8},fundingShiftBp:-.2,flowBias:1,flowLabel:"避险买盘"},
+ {title:"税期走款扰动资金面",detail:"财政收支与税期走款叠加，隔夜资金价格抬升。",signal:"经纪盘面：资金敏感账户减久期，短券成交增多。",curveShiftBp:{"1Y":.7,"5Y":.5,"10Y":.3},fundingShiftBp:.8,flowBias:-1,flowLabel:"现金需求卖盘"},
+ {title:"配置盘增量入场",detail:"保险与银行配置需求改善，利率债买盘更稳定。",signal:"经纪盘面：中长端报价改善，卖方惜售。",curveShiftBp:{"1Y":-.2,"5Y":-.45,"10Y":-.55},fundingShiftBp:0,flowBias:1,flowLabel:"配置买盘"},
+ {title:"通胀数据温和回升",detail:"价格数据改善，长端利率出现小幅调整。",signal:"经纪盘面：长端双边分歧扩大，成交意愿一般。",curveShiftBp:{"1Y":.2,"5Y":.35,"10Y":.45},fundingShiftBp:.1,flowBias:-1,flowLabel:"谨慎卖盘"}
+];
+const CREDIT_EPISODE_START_DAY=11;
+const creditEpisodes=[
+ {id:"property-liquidity",title:"地产主体融资压力与流动性传导",intro:"情景参考公开的地产主体评级观察与风险重估等事件类型；游戏主体、阶段和行情均为合成设定，不复刻历史路径。",days:[
+ [
+  {title:"信用事件演练 · 融资压力进入视野",detail:"市场开始重估虚构地产发行人的信用风险；压力数值和利率债行情均为合成参数。",signal:"避险配置可能支撑国债；观察利率债买盘能否抵销被动减仓。",curveShiftBp:{"1Y":-.12,"5Y":-.2,"10Y":-.25},creditStressDeltaBp:24,fundingShiftBp:.2,flowBias:1,flowLabel:"避险买盘"},
+  {title:"风险偏好下降 · 避险买盘入场",detail:"部分资金转向流动性较好的利率债，融资压力仍在积累。",signal:"观察避险买盘对冲击的支撑，以及盘口对手方是否变薄。",curveShiftBp:{"1Y":-.2,"5Y":-.3,"10Y":-.35},creditStressDeltaBp:24,fundingShiftBp:.3,flowBias:1,flowLabel:"避险买盘"}
+ ],[
+  {title:"评级观察 · 主体风险重估",detail:"教学情景参考公开评级观察节点；信用压力变化和利率债冲击为合成设定。",signal:"避险需求延续，资金面压力开始影响交易意愿。",curveShiftBp:{"1Y":-.25,"5Y":-.4,"10Y":-.45},creditStressDeltaBp:42,fundingShiftBp:.4,flowBias:1,flowLabel:"避险买盘"},
+  {title:"境外评级调整 · 个券分化",detail:"公开历史案例出现境外评级下调；本局使用虚构主体和合成行情。",signal:"长端仍有配置需求，但交易深度和融资条件继续承压。",curveShiftBp:{"1Y":-.1,"5Y":-.18,"10Y":-.2},creditStressDeltaBp:34,fundingShiftBp:.35,flowBias:1,flowLabel:"偏弱避险买盘"}
+ ],[
+  {title:"机构流动性需求上升",detail:"赎回与现金需求促使机构出售更易成交的资产，信用冲击传导到利率债。",signal:"被动卖出推高收益率；买入挂单更容易遇到卖盘，也要承担继续下跌的风险。",curveShiftBp:{"1Y":.18,"5Y":.25,"10Y":.25},creditStressDeltaBp:38,fundingShiftBp:.55,flowBias:-1,flowLabel:"被动卖盘"},
+  {title:"利率债也受减仓波及",detail:"机构继续出售流动性较好的利率债，避险买盘暂时被现金需求盖过。",signal:"高流动性不等于价格稳定；检查长久期持仓和组合 DV01。",curveShiftBp:{"1Y":.25,"5Y":.4,"10Y":.45},creditStressDeltaBp:24,fundingShiftBp:.55,flowBias:-1,flowLabel:"被动卖盘"}
+ ],[
+  {title:"阶段性缓和信号",detail:"教学情景出现缓和信息；不代表信用风险已出清。",signal:"卖压减弱，部分配置盘回归；观察修复是否持续。",curveShiftBp:{"1Y":-.15,"5Y":-.25,"10Y":-.3},creditStressDeltaBp:-36,fundingShiftBp:-.3,flowBias:1,flowLabel:"修复性买盘"},
+  {title:"风险溢价仍在 · 观察修复",detail:"压力有所回落，但此前形成的流动性折价未必同步消失。",signal:"不要把单次反弹当作风险出清；复核利率方向和剩余风险预算。",curveShiftBp:{"1Y":-.05,"5Y":-.1,"10Y":-.1},creditStressDeltaBp:-16,fundingShiftBp:-.2,flowBias:0,flowLabel:"买卖趋于均衡"}
+  ]
+ ]},
+ {id:"local-rollover",title:"城投再融资压力与区域分化",intro:"虚构地方平台面临到期接续压力，用来演练区域信用风险对全国利率曲线可能有限且不确定的传导。",days:[
+  [
+   {title:"到期接续压力浮现",detail:"虚构地方平台再融资安排受到关注，市场先评估区域内的偿付与流动性。",signal:"压力集中在局部主体；观察利率债是否出现有限的避险需求。",curveShiftBp:{"1Y":.08,"5Y":-.06,"10Y":-.1},creditStressDeltaBp:18,fundingShiftBp:.12,flowBias:1,flowLabel:"温和避险买盘"},
+   {title:"区域融资报价趋谨慎",detail:"部分投资者收紧对相关区域主体的风险限额，跨区域传导尚不明确。",signal:"不要把局部信用波动直接等同于全国利率债行情。",curveShiftBp:{"1Y":.05,"5Y":-.08,"10Y":-.08},creditStressDeltaBp:14,fundingShiftBp:.08,flowBias:0,flowLabel:"买卖分化"}
+  ],[
+   {title:"接续方案进入协商",detail:"地方平台与金融机构沟通置换及偿付安排，市场继续评估方案可行性。",signal:"信用压力仍在，利率债买盘没有明显扩散。",curveShiftBp:{"1Y":.1,"5Y":.02,"10Y":-.04},creditStressDeltaBp:16,fundingShiftBp:.12,flowBias:0,flowLabel:"区域分化"},
+   {title:"区域机构控制敞口",detail:"区域内机构降低新增风险敞口，但全国资金面暂未出现同步紧张。",signal:"关注资金面与曲线实际反应，避免只凭事件标题押注方向。",curveShiftBp:{"1Y":.12,"5Y":.04,"10Y":.02},creditStressDeltaBp:10,fundingShiftBp:.15,flowBias:-1,flowLabel:"局部减仓"}
+  ],[
+   {title:"阶段偿付安排披露",detail:"虚构平台公布阶段偿付与资产处置安排，部分不确定性下降。",signal:"局部风险缓和不等于整体信用压力消失，留意避险需求变化。",curveShiftBp:{"1Y":-.02,"5Y":.06,"10Y":.1},creditStressDeltaBp:-20,fundingShiftBp:-.08,flowBias:-1,flowLabel:"避险仓位回撤"},
+   {title:"区域风险重新定价",detail:"市场开始区分不同地区和主体，信用压力边际回落。",signal:"利率债可能随避险需求减弱而调整，也可能保持独立走势。",curveShiftBp:{"1Y":-.04,"5Y":.08,"10Y":.12},creditStressDeltaBp:-12,fundingShiftBp:-.05,flowBias:0,flowLabel:"交易趋于均衡"}
+  ],[
+   {title:"接续安排逐步落地",detail:"情景中的偿付计划按阶段执行，区域融资压力有所缓和。",signal:"复核曲线和资金面，不把单一主体的缓和外推到整个信用市场。",curveShiftBp:{"1Y":-.06,"5Y":.03,"10Y":.06},creditStressDeltaBp:-16,fundingShiftBp:-.1,flowBias:0,flowLabel:"买卖趋于均衡"},
+   {title:"区域专题收尾",detail:"本轮局部融资压力暂时稳定，后续仍需观察主体自身经营和再融资。",signal:"信用压力指标回落，但它不代表真实信用利差或违约概率。",curveShiftBp:{"1Y":-.03,"5Y":0,"10Y":.04},creditStressDeltaBp:-10,fundingShiftBp:-.04,flowBias:1,flowLabel:"配置买盘"}
+  ]
+ ]},
+ {id:"industrial-guarantee",title:"产业主体担保争议与避险交易",intro:"虚构产业发行人出现担保责任争议，演练信用风险重估和避险交易；冲击方向是本局设定，不代表此类事件的固定市场反应。",days:[
+  [
+   {title:"担保责任出现争议",detail:"虚构产业发行人的担保安排受到质疑，投资者重新评估潜在风险敞口。",signal:"避险买盘可能支撑利率债；同时观察资金面是否承压。",curveShiftBp:{"1Y":-.08,"5Y":-.2,"10Y":-.28},creditStressDeltaBp:34,fundingShiftBp:.16,flowBias:1,flowLabel:"避险买盘"},
+   {title:"风险敞口核查启动",detail:"债权人和中介开始核查担保链条，信息不完整使不确定性延续。",signal:"长端买盘暂占优，事件范围仍有待确认。",curveShiftBp:{"1Y":-.06,"5Y":-.16,"10Y":-.22},creditStressDeltaBp:22,fundingShiftBp:.18,flowBias:1,flowLabel:"避险买盘"}
+  ],[
+   {title:"相关主体风险限额收紧",detail:"部分机构下调对相关产业链的风险敞口上限，成交意愿分化。",signal:"风险偏好下降不必然造成系统性资金紧张，关注实际曲线变化。",curveShiftBp:{"1Y":.04,"5Y":-.08,"10Y":-.14},creditStressDeltaBp:24,fundingShiftBp:.2,flowBias:0,flowLabel:"双边分化"},
+   {title:"市场评估风险外溢",detail:"担保关系仍在核查，交易盘关注是否存在更广泛的关联敞口。",signal:"保持久期纪律；消息不确定时，波动和流动性可能同时变化。",curveShiftBp:{"1Y":.08,"5Y":-.04,"10Y":-.1},creditStressDeltaBp:18,fundingShiftBp:.22,flowBias:1,flowLabel:"谨慎避险买盘"}
+  ],[
+   {title:"担保范围得到澄清",detail:"情景披露显示争议担保范围较初始担忧有限，市场重新评估风险边界。",signal:"若避险仓位回撤，利率债收益率可能反弹；方向仍取决于其他市场因素。",curveShiftBp:{"1Y":.04,"5Y":.12,"10Y":.18},creditStressDeltaBp:-24,fundingShiftBp:-.04,flowBias:-1,flowLabel:"避险仓位回撤"},
+   {title:"关联风险暂未扩散",detail:"当前情景没有出现更广泛的关联主体风险，信用压力边际回落。",signal:"风险边界收窄不等于信用风险消失，关注后续披露。",curveShiftBp:{"1Y":.02,"5Y":.1,"10Y":.14},creditStressDeltaBp:-16,fundingShiftBp:-.06,flowBias:-1,flowLabel:"获利了结卖盘"}
+  ],[
+   {title:"风险处置进展有限",detail:"争议事项进入后续处置，市场仍保留一定风险折价。",signal:"避险需求有所回吐，长久期持仓仍需管理反向波动。",curveShiftBp:{"1Y":0,"5Y":.08,"10Y":.12},creditStressDeltaBp:-10,fundingShiftBp:-.04,flowBias:0,flowLabel:"双边报价"},
+   {title:"专题进入观察期",detail:"风险尚未完全出清，市场转为等待更明确的处置结果。",signal:"信用压力变化与利率债表现并非一一对应。",curveShiftBp:{"1Y":.02,"5Y":.04,"10Y":.08},creditStressDeltaBp:-8,fundingShiftBp:0,flowBias:0,flowLabel:"买卖趋于均衡"}
+  ]
+ ]},
+ {id:"restructuring-clarity",title:"展期重组方案明朗与风险重估",intro:"虚构发行人的债务展期方案逐步明朗，用来演练风险边界变化、避险仓位调整和利率债反向波动。",days:[
+  [
+   {title:"展期方案仍待细节",detail:"虚构发行人公布债务协调框架，但期限、偿付来源和执行安排尚未明确。",signal:"不确定性仍可能推升避险需求，先观察曲线和市场深度。",curveShiftBp:{"1Y":-.08,"5Y":-.16,"10Y":-.2},creditStressDeltaBp:26,fundingShiftBp:.12,flowBias:1,flowLabel:"避险买盘"},
+   {title:"债权人沟通持续",detail:"各方继续讨论展期条件，市场对最终回收和执行进度看法不一。",signal:"事件标题没有给出最终回收结果，谨慎管理持仓久期。",curveShiftBp:{"1Y":-.04,"5Y":-.12,"10Y":-.16},creditStressDeltaBp:18,fundingShiftBp:.1,flowBias:1,flowLabel:"避险买盘"}
+  ],[
+    {title:"偿付安排披露更多细节",detail:"情景中的偿付来源和时间表逐步清晰，部分不确定性下降。",signal:"压力指标开始回落，但市场对方案执行仍有分歧。",curveShiftBp:{"1Y":.02,"5Y":.04,"10Y":.08},creditStressDeltaBp:-8,fundingShiftBp:-.04,flowBias:0,flowLabel:"买卖分化"},
+    {title:"市场重新评估尾部风险",detail:"投资者调整此前的避险仓位，利率债需求可能由强转弱。",signal:"观察收益率反弹是否持续，避免把风险缓和视作单向利空。",curveShiftBp:{"1Y":.04,"5Y":.08,"10Y":.12},creditStressDeltaBp:-6,fundingShiftBp:-.06,flowBias:-1,flowLabel:"避险仓位回撤"}
+  ],[
+    {title:"重组方案获得阶段性进展",detail:"虚构方案进入执行阶段，情景中的信用压力继续下降。",signal:"利率债可能因避险买盘减弱而承压，实际走势仍受宏观因素影响。",curveShiftBp:{"1Y":.06,"5Y":.1,"10Y":.14},creditStressDeltaBp:-10,fundingShiftBp:-.08,flowBias:-1,flowLabel:"配置盘减弱"},
+    {title:"执行进度仍需跟踪",detail:"阶段进展改善预期，但后续偿付和执行情况仍未完全确定。",signal:"不要把阶段性改善等同于风险出清。",curveShiftBp:{"1Y":.04,"5Y":.08,"10Y":.1},creditStressDeltaBp:-6,fundingShiftBp:-.04,flowBias:0,flowLabel:"双边分化"}
+  ],[
+    {title:"方案执行趋于稳定",detail:"情景中的主要执行节点按期推进，市场风险溢价继续回归。",signal:"若避险需求继续下降，利率债可能延续调整；控制反向风险。",curveShiftBp:{"1Y":.02,"5Y":.06,"10Y":.08},creditStressDeltaBp:-8,fundingShiftBp:-.04,flowBias:-1,flowLabel:"风险偏好修复"},
+    {title:"重组专题收尾",detail:"信用压力显著低于事件初期，但发行人的长期信用状况仍需持续观察。",signal:"单一事件压力回落，不代表宏观利率趋势改变。",curveShiftBp:{"1Y":0,"5Y":.04,"10Y":.06},creditStressDeltaBp:-6,fundingShiftBp:-.02,flowBias:0,flowLabel:"买卖趋于均衡"}
+  ]
+ ]}
+];
+function activeCreditEpisode(){return creditEpisodes.find(x=>x.id===C?.creditEpisodeId)||creditEpisodes[0]}
+function dailyEventsForDay(day){const episode=activeCreditEpisode(),episodeDay=day-CREDIT_EPISODE_START_DAY;if(episodeDay>=0&&episodeDay<episode.days.length)return structuredClone(episode.days[episodeDay]).map(CnBondMarket.normalizeEvent);const shuffled=eventPool.slice().sort(()=>rng()-.5);return shuffled.slice(0,2).map(CnBondMarket.normalizeEvent)}
+const clients=["华东基金","城商行自营","保险资管","券商资管","农商行交易台"];
+const clientStyles={"华东基金":{tag:"价格敏感",tolerance:1.5,loyalty:.003},"城商行自营":{tag:"重视熟悉度",tolerance:2.4,loyalty:.005},"保险资管":{tag:"偏好足量",tolerance:2.8,loyalty:.003,fullSize:.06},"券商资管":{tag:"响应节奏快",tolerance:2.2,loyalty:.002},"农商行交易台":{tag:"资金敏感",tolerance:1.8,loyalty:.003}};
+const preps={broker:{name:"联系经纪",desc:"提高今天银行间报价被接受的机会。"},research:{name:"曲线复盘",desc:"提前看清下一次市场脉冲的方向和幅度。"},risk:{name:"风控预案",desc:"今天的 DV01 风险额度临时增加 ¥10,000 / bp。"}};
+const upgrades={broker:{name:"核心经纪席",desc:"今后银行间报价成交机会 +8%。"},research:{name:"曲线研究终端",desc:"每天自动揭示下一次市场脉冲幅度。"},risk:{name:"组合风险授权",desc:"永久增加 ¥5,000 / bp 风险额度。"}};
+let seed=Date.now()>>>0;
+function rng(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+const money=n=>"¥"+Math.round(n).toLocaleString("zh-CN");
+const price=n=>Number(n).toFixed(3);
+const faceText=n=>`${(n/10000).toLocaleString("zh-CN")}万`;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+let S;
+let C;
+const SAVE_KEY="cnBondDesk.local.v1", LEGACY_SAVE_KEY="yunheBondDesk.local.v1";
+let Archives=[];
+let CaseRecords={};
+let saveAvailable=true;
+let legacySaveLoaded=false;
+function blankClientBook(){return Object.fromEntries(clients.map(name=>[name,{trust:50,requests:0,wins:0,misses:0,returnWins:0,volume:0}]))}
+function updateSaveStatus(){const name=C?.profileName||"模拟交易员 001",label=document.getElementById("profileName");if(label){label.textContent=`${name} · ${saveAvailable?"本机自动保存":"存档不可用"}`;label.title=saveAvailable?"进度保存在当前浏览器的本机存储中。":"当前浏览器无法保存进度；关闭或刷新页面后，未保存的进度可能丢失。"}}
+function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({version:6,S,C,Archives,CaseRecords,seed}));saveAvailable=true;if(legacySaveLoaded){try{localStorage.removeItem(LEGACY_SAVE_KEY);legacySaveLoaded=false}catch(e){console.warn("旧版存档清理失败",e)}}}catch(e){saveAvailable=false;console.warn("本机存档不可用",e)}updateSaveStatus()}
+function loadGame(){try{
+ let raw=localStorage.getItem(SAVE_KEY);if(!raw){raw=localStorage.getItem(LEGACY_SAVE_KEY);legacySaveLoaded=Boolean(raw)}if(!raw)return false;const data=JSON.parse(raw);if(![1,2,3,4,5,6].includes(data.version)||!data.S?.bonds||!data.C?.history)return false;
+  S=data.S;C=data.C;if(typeof C.profileName!=="string"||C.profileName.includes("云河"))C.profileName="模拟交易员 001";const legacyBonds=S.bonds,legacyLots=S.lots||{};
+ for(const [key,b] of Object.entries(legacyBonds))if(!bondDefs[key]){const pos=(legacyLots[key]||[]).reduce((sum,l)=>sum+l.sign*l.face,0);S.cash+=pos*(b.clean+b.accrued)/100}
+ S.bonds=Object.fromEntries(Object.entries(bondDefs).map(([key,b])=>[key,legacyBonds[key]||structuredClone(b)]));S.lots=Object.fromEntries(Object.keys(bondDefs).map(key=>[key,legacyLots[key]||[]]));
+  if(S.rfqs)S.rfqs=S.rfqs.map(r=>{const normalized=bondDefs[r.key]?{...r}:{...r,key:"ibPolicy",face:Math.min(r.face,15000000),priceLimit:r.priceLimit??2};delete normalized.chatUsed;delete normalized.chatPending;delete normalized.pendingMessage;delete normalized.chatPriceShift;delete normalized.conversation;return normalized});
+ S.curve=S.curve||{"1Y":1.472,"5Y":Number(((S.bonds.ibPolicy?.yield||2.014)-.238).toFixed(3)),"10Y":S.bonds.ibGov?.yield||1.842};S.dailyEvents=(S.dailyEvents||[]).map(CnBondMarket.normalizeEvent);
+  C.clients=C.clients||blankClientBook();for(const name of clients)C.clients[name]=Object.assign({trust:50,requests:0,wins:0,misses:0,returnWins:0,volume:0},C.clients[name]||{});C.weekHistory=C.weekHistory||[];if(!creditEpisodes.some(x=>x.id===C.creditEpisodeId))C.creditEpisodeId="property-liquidity";
+ if(S.returnWins===undefined)S.returnWins=0;if(S.exchangeActions===undefined)S.exchangeActions=0;if(S.lastShift===undefined)S.lastShift=0;if(S.lastCreditShift===undefined)S.lastCreditShift=0;if(S.lastFlowBias===undefined)S.lastFlowBias=0;if(S.dr007===undefined)S.dr007=1.842;if(S.creditStressBp===undefined){S.creditStressBp=(S.dailyEvents||[]).slice(0,S.eventIndex||0).reduce((sum,ev)=>sum+ev.creditStressDeltaBp,0);S.creditStressBp=clamp(S.creditStressBp,-50,300)}S.draft=S.draft||{ibEdge:2,ibSize:100,exOffset:0,exQty:3000000,exSide:"buy"};Archives=Array.isArray(data.Archives)?data.Archives:[];CaseRecords=data.CaseRecords||{};seed=Number(data.seed)||Date.now()>>>0;return true
+ }catch(e){return false}}
+function newDay(){
+ seed=(Date.now()^Math.floor(Math.random()*0xffffffff))>>>0;
+  const creditEpisodeId=creditEpisodes[Math.floor(rng()*creditEpisodes.length)].id;
+ const bonds=structuredClone(bondDefs);
+  C={day:1,xp:0,history:[],weekHistory:[],clients:blankClientBook(),upgrades:[],prep:null,selectedUpgrade:null,creditEpisodeId,startedAt:Date.now(),screen:"prep",profileName:"模拟交易员 001"};
+ S={venue:"interbank",bonds,lots:Object.fromEntries(Object.keys(bonds).map(k=>[k,[]])),cash:150000000,spread:0,realized:0,steps:0,processed:0,rfqIndex:0,rfqFilled:0,returnWins:0,rfqs:[],activeOrder:null,exchangeFlows:0,exchangeActions:0,eventIndex:0,dailyEvents:[],fillCount:0,log:[],curve:{"1Y":1.472,"5Y":1.776,"10Y":1.842},lastShift:0,lastCreditShift:0,lastFlowBias:0,creditStressBp:0,dr007:1.842,finished:false,started:false,draft:{ibEdge:2,ibSize:100,exOffset:0,exQty:3000000,exSide:"buy"}};
+ for(const [k,b] of Object.entries(S.bonds)) if(b.faceInit) S.lots[k].push({sign:1,face:b.faceInit,ref:b.clean});
+ C.startEquity=equity();
+ showPrep();render();
+}
+function actName(day=C.day){return day<=7?"新人跟盘":day<=18?"独立报价":"组合考核"}
+function careerRank(){return C.xp>=840?"投资经理":C.xp>=540?"高级交易员":C.xp>=300?"交易员":C.xp>=120?"初级交易员":"见习交易员"}
+function riskLimit(){return LIMIT+C.upgrades.filter(x=>x==="risk").length*5000+(C.prep==="risk"?10000:0)}
+function equity(){return S.cash+Object.entries(S.bonds).reduce((sum,[k,b])=>sum+position(k)*(b.clean+b.accrued)/100,0)}
+function campaignPnl(){return equity()-C.startEquity}
+function randomMission(){const types=[
+ {type:"service",title:"客户信任",desc:"银行间至少拿下 2 笔客户成交。",target:2},
+ {type:"flow",title:"主动出击",desc:"今天完成至少 3 笔成交（含部分成交）。",target:3},
+  {type:"risk",title:"风险预算",desc:"完成至少 3 笔询价处理并成交 1 笔，收盘 DV01 留在额度的 90% 内。",target:1},
+ {type:"pnl",title:"捕捉行情",desc:"今天实现 ¥30,000 以上净损益。",target:30000}
+ ];return types[(C.day-1)%types.length]}
+function relation(name){return C.clients[name]||{trust:50,requests:0,wins:0,misses:0,returnWins:0,volume:0}}
+function adjustTrust(name,delta){const r=relation(name);r.trust=clamp(Math.round(r.trust+delta),0,100);C.clients[name]=r;return r.trust}
+function averageTrust(){return Math.round(clients.reduce((sum,name)=>sum+relation(name).trust,0)/clients.length)}
+function chooseClient(){const weights=clients.map(name=>Math.max(.45,1+(relation(name).trust-50)/100)),total=weights.reduce((a,b)=>a+b,0);let pick=rng()*total;for(let i=0;i<clients.length;i++){pick-=weights[i];if(pick<=0)return clients[i]}return clients[clients.length-1]}
+function quoteProbability(r,edge,portion=1){const style=clientStyles[r.client]||{tolerance:2,loyalty:.003},trust=relation(r.client).trust,broker=C.upgrades.filter(x=>x==="broker").length*.08+(C.prep==="broker"?.12:0),sizeBonus=style.fullSize?(portion>=.9?style.fullSize:-.025):0,headroom=(r.priceLimit??style.tolerance)-edge,priceFit=.2+.64/(1+Math.exp(-headroom*1.05));return clamp(priceFit+(r.urgent?.04:0)+broker+(trust-50)*style.loyalty+sizeBonus,.08,.97)}
+function updateClientOutcome(r,accepted,edge,face=0){const profile=relation(r.client);if(accepted){const delta=clamp(5-Math.max(0,edge-1)*1.7,-4,5);profile.wins++;profile.volume+=face;if(r.returning){profile.returnWins++;S.returnWins++}adjustTrust(r.client,delta);S.log.push({title:`${r.client} · 信任 ${profile.trust}/100`,txt:`${r.returning?"回头客": "新客户"}成交；本次报价使客户关系 ${delta>=0?"+":""}${delta}。`,type:"info"})}else{profile.misses++;const delta=edge<=0?1:-Math.min(4,Math.max(1,Math.round(edge*.7)));adjustTrust(r.client,delta);S.log.push({title:`${r.client} · 报价反馈`,txt:`客户未接受报价；信任 ${delta>=0?"+":""}${delta}，当前 ${relation(r.client).trust}/100。`,type:"warn"})}}
+function weeklyMandate(day=C.day){const week=Math.min(5,Math.ceil(day/7)),defs=[
+ {type:"rfq",title:"客户拓展",desc:"累计完成 7 笔银行间客户成交。",target:7},
+ {type:"positive",title:"交易表现",desc:"至少 4 个交易日实现正损益。",target:4},
+ {type:"risk",title:"风险纪律",desc:"至少 6 天有实际成交，且 DV01 留在额度的 90% 内。",target:6},
+ {type:"returns",title:"回头客经营",desc:"完成 4 笔回头客户成交。",target:4},
+ {type:"finale",title:"赛季冲刺",desc:"完成最后两个交易日，迎接组合评审。",target:2}
+ ];return {...defs[week-1],week,from:(week-1)*7+1,to:Math.min(week*7,CAMPAIGN_DAYS)}}
+function weeklyValue(m,records){if(m.type==="rfq")return records.reduce((sum,x)=>sum+(x.rfqFilled||0),0);if(m.type==="positive")return records.filter(x=>x.pnl>0).length;if(m.type==="risk")return records.filter(x=>x.riskOk).length;if(m.type==="returns")return records.reduce((sum,x)=>sum+(x.returnWins||0),0);return clamp(C.day-28,0,2)}
+function weeklySnapshot(day=C.day){const m=weeklyMandate(day),records=C.history.filter(x=>x.day>=m.from&&x.day<=m.to);if(S.started&&!S.finished&&day>=m.from&&day<=m.to)records.push({pnl:netPnl(),rfqFilled:S.rfqFilled,returnWins:S.returnWins,riskOk:riskDisciplineOk()});return {...m,value:weeklyValue(m,records),passed:C.weekHistory.some(x=>x.week===m.week&&x.passed)}}
+function showPrep(preserve=false){
+ S.started=false;C.screen="prep";if(!preserve){C.prep=null;S.mission=randomMission()}else if(!S.mission)S.mission=randomMission();
+ const card=document.getElementById("result"),riskExtra=C.upgrades.filter(x=>x==="risk").length*5000;
+ const episode=activeCreditEpisode(),caseBrief=C.day>=CREDIT_EPISODE_START_DAY&&C.day<CREDIT_EPISODE_START_DAY+episode.days.length?`<div class="checkpoint">本局信用专题：<b>${episode.title}</b><br>${episode.intro}玩家交易的仍是利率债，信用压力指标和利率债冲击均为合成参数。</div>`:"";
+ card.innerHTML=`<h2>第 ${C.day} 天 · 盘前准备</h2><p>${actName()} · ${careerRank()} · 选择一项今天的额外准备。资金和持仓会延续上一交易日。</p><div class="checkpoint">今日目标：<b>${S.mission.title}</b> — ${S.mission.desc}<br>阶段任务：积累交易经验，稳住组合并完成客户委托。</div>${caseBrief}<div class="choice-grid">${Object.entries(preps).map(([id,x])=>`<button class="choice-card" data-prep="${id}"><b>${x.name}</b><span>${x.desc}</span></button>`).join("")}</div><p id="prepHint">点选一项准备后，开始今天的市场。</p><div class="archive-actions"><button class="secondary" id="openCases">案例练习 · ${Object.keys(CaseRecords).length}/${CnBondCases.length} 已完成</button><button class="primary" id="startDay" disabled>开始交易</button></div>`;
+  document.getElementById("overlay").classList.add("on");
+  const hint=()=>{document.getElementById("prepHint").textContent=C.prep?`已选择「${preps[C.prep].name}」。永久风险授权额外 +¥${riskExtra.toLocaleString("zh-CN")} / bp。`:"点选一项准备后，开始今天的市场。";document.getElementById("startDay").disabled=!C.prep};
+  document.querySelectorAll("[data-prep]").forEach(b=>{b.classList.toggle("selected",b.dataset.prep===C.prep);b.onclick=()=>{C.prep=b.dataset.prep;document.querySelectorAll("[data-prep]").forEach(x=>x.classList.toggle("selected",x===b));hint();saveGame()}});hint();saveGame();
+ document.getElementById("startDay").onclick=beginDay;document.getElementById("openCases").onclick=showCaseLibrary;
+}
+function showCaseLibrary(){
+ C.screen="case-library";const card=document.getElementById("result");
+ card.innerHTML=`<h2>案例练习</h2><p>每题用一个固定的合成情景讲清一个交易概念。练习不会改变当前生涯的资金、持仓或评分。</p><div class="choice-grid">${CnBondCases.map(x=>`<button class="choice-card" data-practice-case="${x.id}"><b>${x.title}</b><span>${x.concept}</span><small>${CaseRecords[x.id]?"已完成 · 可重复练习":"未完成"}</small></button>`).join("")}</div><div class="archive-actions"><button class="secondary" id="backToPrep">返回盘前</button></div>`;
+ document.getElementById("overlay").classList.add("on");document.querySelectorAll("[data-practice-case]").forEach(b=>b.onclick=()=>showCase(b.dataset.practiceCase));document.getElementById("backToPrep").onclick=()=>showPrep(true);saveGame();
+}
+function showCase(id){
+ const lesson=CnBondCases.find(x=>x.id===id);if(!lesson)return showCaseLibrary();C.screen="case-question";C.activeCaseId=id;
+ document.getElementById("result").innerHTML=`<h2>${lesson.title}</h2><p>${lesson.concept}</p><div class="checkpoint">${lesson.setup}</div><h3 style="font:600 13px var(--sans);margin:14px 0 8px">${lesson.question}</h3><div class="choice-grid">${lesson.options.map(x=>`<button class="choice-card" data-case-choice="${x.id}"><b>${x.label}</b><span>${x.detail}</span></button>`).join("")}</div><p class="local-note">模型为合成教学示例；选项用于比较取舍，不构成真实市场建议。</p><div class="archive-actions"><button class="secondary" id="backToCases">返回案例列表</button></div>`;
+ document.getElementById("overlay").classList.add("on");document.querySelectorAll("[data-case-choice]").forEach(b=>b.onclick=()=>resolveCase(id,b.dataset.caseChoice));document.getElementById("backToCases").onclick=showCaseLibrary;saveGame();
+}
+function resolveCase(id,choice){
+ const lesson=CnBondCases.find(x=>x.id===id),option=lesson?.options.find(x=>x.id===choice);if(!lesson||!option)return showCaseLibrary();const result=lesson.evaluate(choice);
+ C.lastCase={id,choice,optionLabel:option.label,result};CaseRecords[id]={completedAt:Date.now(),choice};C.screen="case-result";renderCaseResult();saveGame();
+}
+function renderCaseResult(){
+ const entry=C.lastCase,lesson=CnBondCases.find(x=>x.id===entry?.id);if(!entry||!lesson)return showCaseLibrary();const metrics=entry.result.metrics.map(x=>`<div><small>${x.label}</small><b>${x.value}</b></div>`).join("");
+ document.getElementById("result").innerHTML=`<h2>${entry.result.heading}</h2><p>${lesson.title} · 你的选择：${entry.optionLabel}</p><div class="checkpoint">${entry.result.summary}</div><div class="result-grid">${metrics}</div><div class="local-note">复盘要点：${entry.result.lesson}</div><div class="archive-actions"><button class="secondary" id="retryCase">再练一次</button><button class="secondary" id="caseList">案例列表</button><button class="primary" id="caseBackToPrep">返回盘前</button></div>`;
+ document.getElementById("overlay").classList.add("on");document.getElementById("retryCase").onclick=()=>showCase(entry.id);document.getElementById("caseList").onclick=showCaseLibrary;document.getElementById("caseBackToPrep").onclick=()=>showPrep(true);
+}
+function beginDay(){
+ document.getElementById("overlay").classList.remove("on");
+ for(const [k,b] of Object.entries(S.bonds))for(const lot of S.lots[k])lot.ref=b.clean;
+ C.screen=null;S.venue="interbank";S.spread=0;S.realized=0;S.steps=0;S.processed=0;S.rfqIndex=0;S.rfqFilled=0;S.returnWins=0;S.fillCount=0;S.rfqs=[];S.activeOrder=null;S.exchangeFlows=0;S.exchangeActions=0;S.eventIndex=0;S.lastShift=0;S.lastCreditShift=0;S.lastFlowBias=0;S.finished=false;S.started=true;S.log=[];S.draft={ibEdge:2,ibSize:100,exOffset:0,exQty:3000000,exSide:"buy"};
+ S.dailyEvents=dailyEventsForDay(C.day);
+ S.openingMarket={tenYear:S.curve["10Y"],creditStressBp:S.creditStressBp,dr007:S.dr007};
+ S.mission=randomMission();S.dayStartEquity=equity();
+ S.rfqs=Array.from({length:4},()=>{const client=chooseClient(),rel=relation(client),returning=rel.requests>0;rel.requests++;const key=rng()<.55?"ibGov":"ibPolicy",urgent=rng()<.36,style=clientStyles[client],priceLimit=style.tolerance+(rel.trust-50)*.012+(urgent?.55:0)+(rng()-.5)*1.2;return {client,returning,side:rng()<.52?"buy":"sell",key,face:[10000000,15000000,20000000,30000000][Math.floor(rng()*4)],urgent,priceLimit,tag:["经纪询价","机构双边询价","做市请求","客户询价"][Math.floor(rng()*4)]}});
+ S.log.push({title:`第 ${C.day} 天 · 09:00 开盘`,txt:"银行间新询价已排队；交易所国债盘口已开，持仓和资金承接昨日收盘。",type:"info"});render();
+}
+function position(key){return S.lots[key].reduce((a,l)=>a+l.sign*l.face,0)}
+function unrealized(key){const b=S.bonds[key];return S.lots[key].reduce((a,l)=>a+l.sign*(b.clean-l.ref)*l.face/100,0)}
+function totalUnrealized(){return Object.keys(S.bonds).reduce((a,k)=>a+unrealized(k),0)}
+function netPnl(){return S.spread+S.realized+totalUnrealized()}
+function dv01(){return Object.keys(S.bonds).reduce((sum,k)=>{const b=S.bonds[k];return sum+position(k)*b.clean/100*b.duration/10000},0)}
+function riskDisciplineOk(){return S.fillCount>0&&Math.abs(dv01())<=riskLimit()*.9}
+function canTrade(key,sign,face,px){
+ const pos=position(key);if(sign<0&&pos<face)return "库存不足：不能裸卖，先补入对应债券。";
+ if(sign>0&&S.cash<face*(px+S.bonds[key].accrued)/100)return "可用资金不足：本局不开放杠杆。";
+ const nextRisk=Math.abs(dv01()+sign*face*S.bonds[key].clean/100*S.bonds[key].duration/10000);
+  if(nextRisk>riskLimit())return "风险限额将被突破，风控拦截了这笔交易。";
+ return "";
+}
+function trade(key,sign,face,px,ref,venue){
+ const b=S.bonds[key],why=canTrade(key,sign,face,px);if(why)return {ok:false,why};
+ S.fillCount++;
+ S.cash-=sign*face*(px+b.accrued)/100;
+ S.spread+=-sign*(px-ref)*face/100;
+ let left=face;
+ const lots=S.lots[key];
+ for(const lot of lots){if(!left||lot.sign===sign)continue;const cut=Math.min(left,lot.face);S.realized+=lot.sign*(ref-lot.ref)*cut/100;lot.face-=cut;left-=cut;}
+ S.lots[key]=lots.filter(l=>l.face>0);
+ if(left)S.lots[key].push({sign,face:left,ref});
+ S.log.push({title:`${venue} · ${b.name} ${sign>0?"买入":"卖出"}`,txt:`${faceText(face)} 面额，净价 ${price(px)}；结算全价 ${price(px+b.accrued)}。`,type:sign>0?"buy":"sell"});
+ return {ok:true};
+}
+function currentEvent(){return S.eventIndex<S.dailyEvents.length?CnBondMarket.normalizeEvent(S.dailyEvents[S.eventIndex]):{title:"收盘前市场观察",detail:"今日主要市场事件已落地。",signal:"关注组合风险和收盘前的客户询价。",curveShiftBp:{"1Y":0,"5Y":0,"10Y":0},creditStressDeltaBp:0,fundingShiftBp:0,flowBias:0,flowLabel:""}}
+function advanceClock(){
+ if(S.finished)return;
+ if(S.steps%2===0&&S.eventIndex<S.dailyEvents.length){
+  const ev=CnBondMarket.applyPulse(S,S.dailyEvents[S.eventIndex++]),bp=ev.curveShiftBp["10Y"];
+  const curveText=`1Y ${ev.curveShiftBp["1Y"]>=0?"+":""}${ev.curveShiftBp["1Y"].toFixed(2)}bp · 5Y ${ev.curveShiftBp["5Y"]>=0?"+":""}${ev.curveShiftBp["5Y"].toFixed(2)}bp · 10Y ${bp>=0?"+":""}${bp.toFixed(2)}bp`;
+  const pressureText=ev.creditStressDeltaBp?` 合成信用压力 ${ev.creditStressDeltaBp>=0?"+":""}${ev.creditStressDeltaBp.toFixed(1)}bp。`:"";
+  const flowText=ev.flowLabel?` 对手盘偏向：${ev.flowLabel}。`:"";
+  S.log.push({title:`市场脉冲 · 10Y ${bp>0?"上行":"下行"} ${Math.abs(bp).toFixed(2)}bp`,txt:`${ev.title}：${ev.detail} 曲线冲击：${curveText}。${pressureText}${flowText}`,type:bp>0||ev.creditStressDeltaBp>0?"warn":"info"});
+ }
+ render();
+}
+function renderTicker(){
+ const c=S.bonds.ibGov,p=S.bonds.ibPolicy,x=S.bonds.shGov,stress=S.creditStressBp;
+ document.getElementById("ticker").innerHTML=`<div class="ticker-cell"><small>10Y 国债收益率</small><b>${c.yield.toFixed(3)}%</b><i class="${S.lastShift>0?"warm":""}">${S.lastShift?`${S.lastShift>0?"▲":"▼"}${Math.abs(S.lastShift).toFixed(2)}bp`:"模拟盘"}</i></div><div class="ticker-cell"><small>5Y 国开债收益率</small><b>${p.yield.toFixed(3)}%</b><i>净价 ${price(p.clean)}</i></div><div class="ticker-cell"><small>交易所国债净价</small><b>${price(x.clean)}</b><i>${x.yield.toFixed(3)}%</i></div><div class="ticker-cell"><small>信用事件压力 · 合成</small><b>${stress>=0?"+":""}${stress.toFixed(1)}bp</b><i class="${S.lastCreditShift>0?"warm":""}">最近 ${S.lastCreditShift>=0?"+":""}${S.lastCreditShift.toFixed(1)}bp</i></div><div class="ticker-cell"><small>DR007 · 资金面</small><b>${S.dr007.toFixed(3)}%</b><i class="warm">合成值</i></div>`;
+}
+function renderCurve(){
+ const rates=[S.curve["1Y"],S.curve["5Y"],S.curve["10Y"]];
+ const xs=[55,290,535],norm=r=>clamp(145-(r-1.2)*115,38,146),ys=rates.map(norm);
+ const d=`M ${xs[0]} ${ys[0]} C 130 ${ys[0]-4}, 190 ${ys[1]+8}, ${xs[1]} ${ys[1]} S 430 ${ys[2]+3}, ${xs[2]} ${ys[2]}`;
+ document.getElementById("curveLine").setAttribute("d",d);document.getElementById("curveArea").setAttribute("d",`${d} L ${xs[2]} 165 L ${xs[0]} 165 Z`);
+ document.getElementById("curveLabels").innerHTML=`<text x="45" y="${ys[0]-11}">${rates[0].toFixed(3)}%</text><text x="280" y="${ys[1]-11}">${rates[1].toFixed(3)}%</text><text x="525" y="${ys[2]-11}" text-anchor="end">${rates[2].toFixed(3)}%</text>`;
+ document.getElementById("curveMove").textContent=S.lastShift?`${S.lastShift>0?"+":""}${S.lastShift.toFixed(2)}bp`:"模拟开盘";
+}
+function renderPulse(){const ev=currentEvent(),hasNext=S.eventIndex<S.dailyEvents.length,forecast=C.prep==="research"||C.upgrades.includes("research"),bp=ev.curveShiftBp["10Y"],creditHint=ev.creditStressDeltaBp?` 信用压力 ${ev.creditStressDeltaBp>=0?"+":""}${ev.creditStressDeltaBp.toFixed(1)}bp。`:"",flowHint=hasNext&&ev.flowLabel?` 下一脉冲对手盘预期偏向${ev.flowLabel}，落地后会影响成交机会。`:"";document.getElementById("eventTitle").textContent=ev.title;document.getElementById("eventDetail").textContent=ev.detail;document.getElementById("signalText").textContent=forecast&&hasNext?`研判终端：下一脉冲预计令10Y国债收益率${bp>0?"上行":"下行"} ${Math.abs(bp).toFixed(2)}bp。${creditHint}${flowHint}${ev.signal}`:`${ev.signal}${flowHint}`;document.getElementById("signalTag").textContent=hasNext?`下一脉冲 ${S.eventIndex+1}/2`:"收盘前观察";}
+function renderInterbank(){
+ const r=S.rfqs[S.rfqIndex];document.getElementById("workTitle").textContent="银行间 · 询价处理";document.getElementById("workSub").textContent="选择报价净价并回复；成交后形成逐笔成交单。";document.getElementById("progress").textContent=S.rfqIndex;document.getElementById("total").textContent=S.rfqs.length;
+ if(!r){document.getElementById("venueContent").innerHTML=`<div class="empty-state">今日银行间询价已处理完。<br>切换到交易所挂单，或进入收盘复盘。</div>`;return;}
+ const b=S.bonds[r.key],isClientBuy=r.side==="buy",dealerSign=isClientBuy?-1:1,rel=relation(r.client),style=clientStyles[r.client],edge=Number(document.getElementById("ibEdge")?.value??S.draft?.ibEdge??2),portion=Number(document.getElementById("ibSize")?.value??S.draft?.ibSize??100)/100,quote=b.clean+(isClientBuy?edge:-edge)*IB_STEP,prob=quoteProbability(r,edge,portion),amount=Math.round(r.face*portion);
+ document.getElementById("venueContent").innerHTML=`<div class="interbank-grid"><article class="ticket"><div class="ticket-top"><span>${r.tag} / RFQ ${String(S.rfqIndex+1).padStart(2,"0")} · ${r.returning?"回头客":"首次合作"}</span><span>09:${String((18+S.steps*4)%60).padStart(2,"0")}</span></div><h3>${r.client}</h3><div class="code">${b.code} · ${b.name}</div><div class="ticket-side"><span class="side-pill">客户${isClientBuy?"买入":"卖出"}</span><span class="urgency">${r.urgent?"● 急询，等待时间短":"○ 常规询价"}</span></div><div class="ticket-meta"><div>询价面额<b>${faceText(r.face)}</b></div><div>你的方向<b>${dealerSign>0?"买入 / 报买价":"卖出 / 报卖价"}</b></div><div>合作风格<b>${style.tag}</b></div><div>客户信任<b>${rel.trust} / 100</b></div><div>参考收益率<b>${b.yield.toFixed(3)}%</b></div><div>应计利息<b>${price(b.accrued)} / 百元</b></div></div><div class="client-msg">“${isClientBuy?"给我一个卖价，量可以谈。":"我有券要出，报个买价。"}”</div></article><section class="quote-box"><div class="quote-intro">报价以净价表示。「${style.tag}」客户对报价的反应各有偏好；维护信任有助于争取回头询价。</div><div class="quote-price"><div><small>你报${dealerSign>0?"买价":"卖价"} · 净价</small><strong id="ibQuote">${price(quote)}</strong></div><div class="midprice"><small>参考中间价</small><strong>${price(b.clean)}</strong></div></div><div class="range-row"><span>偏离中间价</span><input id="ibEdge" type="range" min="-2" max="6" step="1" value="${edge}"><b id="edgeLabel">${edge>0?"+":""}${edge} 档</b></div><div class="price-hint"><span>负值：让价争取成交</span><span>正值：争取点差</span></div><div class="range-row"><span>回复数量</span><input id="ibSize" type="range" min="50" max="100" step="25" value="${portion*100}"><b id="sizeLabel">${faceText(amount)}</b></div><div class="price-breakdown"><div><small>应计利息</small><b>${price(b.accrued)}</b></div><div><small>结算全价</small><b id="ibDirty">${price(quote+b.accrued)}</b></div><div><small>预计成交机会</small><b id="ibProb">${Math.round(prob*100)}%</b></div></div><div class="feedback" id="ibFeedback"></div><div class="quote-actions"><button class="primary" data-action="quote">发出报价</button><button class="secondary" data-action="pass-rfq">拒绝本笔</button></div></section></div>`;
+}function exchangeBook(){const p=S.bonds.shGov.clean;const asks=[{o:3,q:3000000},{o:5,q:5000000},{o:7,q:8000000},{o:9,q:10000000},{o:11,q:12000000}].map(x=>({p:Number((p+x.o*EX_TICK).toFixed(3)),q:x.q}));const bids=[{o:3,q:4000000},{o:5,q:6000000},{o:7,q:9000000},{o:9,q:12000000},{o:11,q:15000000}].map(x=>({p:Number((p-x.o*EX_TICK).toFixed(3)),q:x.q}));return {asks,bids};}
+function renderExchange(){
+ const b=S.bonds.shGov,book=exchangeBook(),side=document.querySelector("[data-side].selected")?.dataset.side||S.draft?.exSide||"buy",offset=Number(document.getElementById("exOffset")?.value??S.draft?.exOffset??0),limit=Number((b.clean+(side==="buy"?1:-1)*offset*EX_TICK).toFixed(3)),qty=Number(document.getElementById("exQty")?.value??S.draft?.exQty??3000000);
+ document.getElementById("workTitle").textContent="交易所 · 国债限价委托";document.getElementById("workSub").textContent="公开发行国债 · 匹配成交教学盘 · 同价按申报时间排队。";document.getElementById("progress").textContent=S.exchangeActions;document.getElementById("total").textContent=`${EXCHANGE_ACTIONS} 次操作`;
+ const rows=[...book.asks.slice().reverse().map(a=>`<tr><td class="ask">卖 ${price(a.p)}</td><td>${faceText(a.q)}</td><td><div class="depth"><i style="width:${Math.min(100,a.q/100000)}%"></i></div></td></tr>`),`<tr><td colspan="3" class="spread-mid">中间参考 ${price(b.clean)} · 净价 / 元·百元面额</td></tr>`,...book.bids.map(a=>`<tr><td class="bid">买 ${price(a.p)}</td><td>${faceText(a.q)}</td><td><div class="depth"><i style="width:${Math.min(100,a.q/100000)}%"></i></div></td></tr>`)].join("");
+ const rest=S.activeOrder?`<div class="resting">挂单中：${S.activeOrder.side==="buy"?"买入":"卖出"} ${faceText(S.activeOrder.face)} @ ${price(S.activeOrder.price)}<br>本单前方约 ${faceText(S.activeOrder.ahead)} 面额 · <button class="secondary" data-action="cancel-order" ${S.exchangeActions>=EXCHANGE_ACTIONS?"disabled":""}>撤单</button></div>`:"";
+  document.getElementById("venueContent").innerHTML=`<div class="exchange-grid"><section class="book-card"><div class="book-title"><b>${b.name} <small>${b.code}</small></b><small>参考收益率 ${b.yield.toFixed(3)}%</small></div><table class="book-table"><thead><tr><th>五档深度</th><th>数量</th><th>挂单量</th></tr></thead><tbody>${rows}</tbody></table><div class="book-foot">市场流会消耗对手盘；改善价格可以提高队列优先级，撤单后重新排队。</div></section><section class="order-card"><h3>提交限价委托</h3><div class="side-select"><button class="${side==="buy"?"selected buy":""}" data-side="buy">买入</button><button class="${side==="sell"?"selected sell":""}" data-side="sell">卖出</button></div><div class="order-price"><div><small>限价 · 净价</small><strong id="exPrice">${price(limit)}</strong></div><span class="urgency">${offset>0?"更主动":"等待撮合"}</span></div><div class="range-row"><span>价格偏移</span><input id="exOffset" type="range" min="-8" max="8" step="1" value="${offset}"><b id="exOffsetLabel">${offset>0?"+":""}${offset} tick</b></div><div class="select-row"><div class="select-field"><label>委托面额</label><select id="exQty"><option value="1000000" ${qty===1000000?"selected":""}>100万元</option><option value="3000000" ${qty===3000000?"selected":""}>300万元</option><option value="5000000" ${qty===5000000?"selected":""}>500万元</option><option value="10000000" ${qty===10000000?"selected":""}>1,000万元</option></select></div><div class="select-field"><label>结算提示</label><select disabled><option>净价申报 · 结算要素约定</option></select></div></div><div class="rule-note">本局按上交所国债匹配成交做简化：价格优先、时间优先；每个交易日最多 6 次报单、撤单或市场流操作。信用事件作为合成压力信号，影响利率债行情。</div>${rest}<button class="primary" data-action="place-order" ${S.activeOrder||S.exchangeActions>=EXCHANGE_ACTIONS?"disabled":""}>提交委托</button><button class="secondary" data-action="exchange-flow" ${!S.activeOrder||S.exchangeActions>=EXCHANGE_ACTIONS?"disabled":""}>推进下一笔市场流</button><div class="feedback" id="exFeedback"></div></section></div>`;
+}
+function renderSide(){
+ const d=dv01(),cap=riskLimit(),ratio=Math.min(100,Math.abs(d)/cap*100),dn=document.getElementById("dv01");dn.textContent=money(d);dn.classList.toggle("danger",Math.abs(d)>cap);document.getElementById("riskLimitText").textContent=`DV01 限额 ${money(cap)} / bp`;document.getElementById("riskBar").style.width=ratio+"%";
+ document.getElementById("positions").innerHTML=Object.entries(S.bonds).map(([k,b])=>{const pos=position(k),u=unrealized(k);return `<tr><td>${b.name}</td><td class="${pos>=0?"pos":"neg"}">${pos<0?"−":""}${faceText(Math.abs(pos))}</td><td class="${u>=0?"pos":"neg"}">${money(u)}</td></tr>`}).join("");
+ const pnl=[S.spread,totalUnrealized(),S.realized,netPnl()];["spreadPnl","markPnl","realizedPnl","netPnl"].forEach((id,i)=>{const el=document.getElementById(id);el.textContent=money(pnl[i]);el.classList.toggle("good",pnl[i]>=0);el.classList.toggle("bad",pnl[i]<0)});
+  const service=S.rfqs.length?S.rfqIndex/S.rfqs.length:0;document.getElementById("serviceRate").textContent=`询价处理 ${Math.round(service*100)}%`;const career=document.getElementById("careerPnl");career.textContent=money(campaignPnl());career.classList.toggle("good",campaignPnl()>=0);career.classList.toggle("bad",campaignPnl()<0);
+ document.getElementById("log").innerHTML=S.log.slice(-5).reverse().map(l=>`<div class="news-item ${l.type==="warn"?"latest":""}"><b>${l.title}</b>${l.txt}</div>`).join("");
+}
+function renderCampaign(){
+ const m=S.mission||randomMission(),rank=careerRank(),bounds=[0,120,300,540,840],level=bounds.filter(x=>C.xp>=x).length-1,next=bounds[level+1]||null,start=bounds[level]||0,pct=next?Math.min(100,(C.xp-start)/(next-start)*100):100;
+ const live=S.started,progress=!live?0:m.type==="service"?S.rfqFilled:m.type==="flow"?S.fillCount:m.type==="risk"?(missionDone(netPnl())?1:0):Math.max(0,netPnl());const shown=m.type==="pnl"?`${live?money(netPnl()):money(0)} / ${money(m.target)}`:m.type==="risk"?`${live?S.rfqIndex:0}/3 询价 · ${live&&S.fillCount?"已有成交":"需 1 笔成交"} · DV01 ${money(Math.abs(live?dv01():0))}/${money(Math.round(riskLimit()*.9))}`: `${Math.min(progress,m.target)} / ${m.target}`;const done=live&&progress>=m.target;
+ const w=weeklySnapshot(),weekDone=w.value>=w.target||w.passed,weekText=`本周考核 · ${w.title} ${Math.min(w.value,w.target)}/${w.target}${w.passed?" · 通过":weekDone?" · 达成":""}`;
+ const tools=C.upgrades.length?C.upgrades.map(id=>upgrades[id].name).join(" · "):"暂无永久升级";
+ document.getElementById("campaign").innerHTML=`<div class="campaign-meta"><div class="day-badge">${C.day}<small> / 30 天</small></div><div class="campaign-title"><b>${actName()} · ${rank}</b><small>经验 ${C.xp} XP · 下一职级 ${next?next+" XP":"最高职级"}</small><div class="career-progress"><i style="width:${pct}%"></i></div></div></div><div class="mission"><b>今日委托 · ${m.title}</b><small>${m.desc}</small><div class="mission-progress"><div class="career-progress"><i style="width:${done?100:Math.min(100,progress/m.target*100)}%;background:${done?"var(--green)":"var(--orange)"}"></i></div><small>${shown}</small></div><small class="week-note">${weekText}</small></div><div class="campaign-tools">盘前：<b>${C.prep?preps[C.prep].name:"待选择"}</b><br>永久终端：${tools}</div>`;
+}
+function render(){
+ if(!S)return;
+ document.querySelectorAll(".venue-tab").forEach(x=>x.classList.toggle("active",x.dataset.venue===S.venue));
+ document.getElementById("venueNote").innerHTML=S.venue==="interbank"?`<strong>机构场外市场</strong> · 双边询价、请求报价、做市报价等；逐笔确认成交。`:`<strong>交易所市场</strong> · 当前展示国债匹配成交，盘口按价格与时间排队。`;
+ renderTicker();renderCampaign();renderCurve();renderPulse();S.venue==="interbank"?renderInterbank():renderExchange();renderSide();
+ document.getElementById("clock").textContent=`${String(9+Math.floor(S.steps/4)).padStart(2,"0")}:${String((18+S.steps*7)%60).padStart(2,"0")} ${S.steps<4?"早盘":"午后"}`;
+ document.getElementById("footerStatus").textContent=S.finished?`第 ${C.day} 天已收盘 · 查看复盘结果。`:S.venue==="interbank"?"银行间 · 询价先判断客户方向，再决定留多少净价空间。":"交易所 · 限价单进入队列后，等待市场成交或主动改善价格。";
+ document.getElementById("closeDay").disabled=!S.started||S.finished;saveGame();
+}
+function quote(){const r=S.rfqs[S.rfqIndex];if(!r)return;const b=S.bonds[r.key],edge=Number(document.getElementById("ibEdge").value),portion=Number(document.getElementById("ibSize").value)/100,face=Math.round(r.face*portion),sign=r.side==="sell"?1:-1,px=Number((b.clean+(r.side==="buy"?edge:-edge)*IB_STEP).toFixed(3)),p=quoteProbability(r,edge,portion),withinBand=edge<=(r.priceLimit??2),feedback=document.getElementById("ibFeedback");
+ const blocked=canTrade(r.key,sign,face,px);if(blocked){feedback.textContent=blocked;return}
+ const accepted=rng()<p;S.rfqIndex++;
+ if(accepted){const res=trade(r.key,sign,face,px,b.clean,"银行间");if(!res.ok){S.rfqIndex--;feedback.textContent=res.why;return}S.rfqFilled++;updateClientOutcome(r,true,edge,face);S.log.push({title:"成交单已生成",txt:`双方确认 ${r.client} ${sign>0?"卖券给本方":"向本方买券"}；报价${withinBand?"符合":"偏离"}客户当前偏好区间，结算按成交要素办理。`,type:"info"});document.getElementById("footerStatus").textContent=`成交 · 净价 ${price(px)} · 结算全价 ${price(px+b.accrued)}。`}
+ else{updateClientOutcome(r,false,edge);S.log.push({title:"报价未成交",txt:`${r.client} 未接受 ${price(px)} 的报价；${withinBand?"报价在偏好区间附近，但成交仍有波动。":"报价可能超出客户当前接受范围。"}`,type:"warn"})}
+ S.processed++;S.steps++;advanceClock();render();
+}
+function passRFQ(){if(S.rfqIndex>=S.rfqs.length)return;const r=S.rfqs[S.rfqIndex++];relation(r.client).misses++;adjustTrust(r.client,-3);S.processed++;S.steps++;S.log.push({title:"拒绝询价",txt:`${r.client} 的询价未回复，客户信任 −3 至 ${relation(r.client).trust}/100。`,type:"warn"});advanceClock();render()}
+function placeOrder(){
+ if(S.activeOrder||S.exchangeActions>=EXCHANGE_ACTIONS){return}const side=document.querySelector("[data-side].selected")?.dataset.side||"buy",b=S.bonds.shGov,offset=Number(document.getElementById("exOffset").value),limit=Number((b.clean+(side==="buy"?1:-1)*offset*EX_TICK).toFixed(3)),qty=Number(document.getElementById("exQty").value),sign=side==="buy"?1:-1,book=exchangeBook(),levels=side==="buy"?book.asks:book.bids,feedback=document.getElementById("exFeedback");
+ const preflight=canTrade("shGov",sign,qty,limit);if(preflight){feedback.textContent=preflight;return}
+ let remain=qty;
+ for(const level of levels){const cross=side==="buy"?limit>=level.p:limit<=level.p;if(!cross)break;const size=Math.min(remain,level.q);const result=trade("shGov",sign,size,level.p,b.clean,"交易所");if(!result.ok){feedback.textContent=result.why;return}remain-=size;if(!remain)break;}
+ if(remain>0){const best=side==="buy"?book.bids[0]:book.asks[0],ahead=side==="buy"?(limit>=best.p?best.q:0):(limit<=best.p?best.q:0);S.activeOrder={side,price:limit,face:remain,ahead};S.log.push({title:"限价委托已申报",txt:`${side==="buy"?"买入":"卖出"} ${faceText(remain)} @ ${price(limit)}，进入价格/时间队列。`,type:"info"});}
+ S.exchangeActions++;S.processed++;S.steps++;advanceClock();render();
+}
+function marketFlow(){
+ if(!S.activeOrder||S.exchangeActions>=EXCHANGE_ACTIONS)return;S.exchangeActions++;S.exchangeFlows++;const o=S.activeOrder;
+ const book=exchangeBook(),best=o.side==="buy"?book.bids[0]:book.asks[0],improved=o.side==="buy"?o.price>best.p:o.price<best.p,atBest=Math.abs(o.price-best.p)<EX_TICK/2;let p=improved?.82:atBest?.48:.12;p-=Math.min(.35,o.ahead/40000000);p=clamp(p+CnBondMarket.fillProbabilityAdjustment(o.side,S.lastFlowBias),.05,.95);if(rng()<p){const face=Math.min(o.face,[1000000,2000000,3000000][Math.floor(rng()*3)]),sign=o.side==="buy"?1:-1,res=trade("shGov",sign,face,o.price,S.bonds.shGov.clean,"交易所");if(res.ok){o.face-=face;S.log.push({title:"市场流成交",txt:`本单成交 ${faceText(face)} @ ${price(o.price)}；剩余 ${faceText(o.face)}。本轮成交机会 ${Math.round(p*100)}%。`,type:"info"});if(!o.face)S.activeOrder=null;}else{S.log.push({title:"委托未成交",txt:res.why,type:"warn"});S.activeOrder=null;}}else{S.log.push({title:"市场流过价",txt:`对手盘尚未触及本单价位，本轮成交机会 ${Math.round(p*100)}%；委托继续排队。`,type:"info"});}
+ S.steps++;advanceClock();render();
+}
+function cancelOrder(){if(!S.activeOrder||S.exchangeActions>=EXCHANGE_ACTIONS)return;S.exchangeActions++;S.log.push({title:"撤销未成交委托",txt:`撤单成功；再次申报将重新排队。`,type:"warn"});S.activeOrder=null;S.steps++;advanceClock();render()}
+function missionDone(p){const m=S.mission;if(m.type==="service")return S.rfqFilled>=m.target;if(m.type==="flow")return S.fillCount>=m.target;if(m.type==="risk")return S.rfqIndex>=3&&riskDisciplineOk();return p>=m.target}
+function advanceCampaign(){
+ document.getElementById("overlay").classList.remove("on");C.day++;
+ if(C.day%5===1&&C.day<=26)showUpgrade();else showPrep();render();
+}
+function showUpgrade(preserve=false){
+ C.screen="upgrade";if(!preserve)C.selectedUpgrade=null;
+ const card=document.getElementById("result");card.innerHTML=`<h2>阶段考核通过 · 成长奖励</h2><p>第 ${C.day-1} 天结算完成。领取一项永久升级，为后续交易日改变玩法。</p><div class="choice-grid">${Object.entries(upgrades).map(([id,x])=>`<button class="choice-card" data-upgrade="${id}"><b>${x.name}</b><span>${x.desc}</span></button>`).join("")}</div><p id="upgradeHint">选择一项升级。</p><button class="primary" id="claimUpgrade" disabled>领取升级并继续</button>`;
+ document.getElementById("overlay").classList.add("on");document.querySelectorAll("[data-upgrade]").forEach(b=>b.onclick=()=>{C.selectedUpgrade=b.dataset.upgrade;document.querySelectorAll("[data-upgrade]").forEach(x=>x.classList.toggle("selected",x===b));document.getElementById("upgradeHint").textContent=`将获得：${upgrades[C.selectedUpgrade].name}。同类授权可以重复叠加。`;document.getElementById("claimUpgrade").disabled=false;saveGame()});
+ document.querySelectorAll("[data-upgrade]").forEach(b=>b.classList.toggle("selected",b.dataset.upgrade===C.selectedUpgrade));document.getElementById("claimUpgrade").disabled=!C.selectedUpgrade;
+ if(C.selectedUpgrade)document.getElementById("upgradeHint").textContent=`将获得：${upgrades[C.selectedUpgrade].name}。同类授权可以重复叠加。`;
+ document.getElementById("claimUpgrade").onclick=()=>{if(!C.selectedUpgrade)return;C.upgrades.push(C.selectedUpgrade);C.selectedUpgrade=null;showPrep();render()};saveGame();
+}
+function showFinalReport(){
+ C.screen="final-report";
+ const total=campaignPnl(),best=C.history.reduce((a,x)=>x.pnl>a.pnl?x:a,C.history[0]||{day:0,pnl:0}),riskRate=C.history.filter(x=>x.riskOk).length/Math.max(1,C.history.length),avg=averageTrust(),weeklyPassed=C.weekHistory.filter(x=>x.passed).length,grade=total>0&&riskRate>=.85&&avg>=65&&weeklyPassed>=4?"明星交易员":total>0&&riskRate>=.7&&weeklyPassed>=3?"稳健交易员":"组合复盘中";
+ document.getElementById("result").innerHTML=`<h2>30 天冲刺完成 · ${grade}</h2><p>${careerRank()} · 完成新人跟盘、独立报价与组合考核三个阶段。</p><div class="result-grid"><div><small>累计损益</small><b>${money(total)}</b></div><div><small>总经验</small><b>${C.xp} XP</b></div><div><small>累计成交</small><b>${C.history.reduce((a,x)=>a+x.fills,0)} 笔</b></div><div><small>最佳单日 · 第 ${best.day} 天</small><b>${money(best.pnl)}</b></div><div><small>周度考核</small><b>${weeklyPassed} / 4 项通过</b></div><div><small>收盘纪律 · 客户信任</small><b>${Math.round(riskRate*100)}% · ${avg}/100</b></div></div><p style="margin-top:12px">最终评级综合收益、风险纪律、客户关系和周度考核。账户资金与持仓贯穿整个赛季。</p><div class="archive-actions"><button class="secondary" id="openArchiveFromFinal">查看生涯档案</button><button class="primary" id="again">开启新生涯</button></div>`;document.getElementById("overlay").classList.add("on");document.getElementById("again").onclick=archiveAndNew;document.getElementById("openArchiveFromFinal").onclick=showProfile;saveGame();
+}
+function renderDailyResult(){
+ C.screen="daily-result";const r=C.lastResult;if(!r)return showPrep(true);const button=r.day>=CAMPAIGN_DAYS?"查看 30 天战报":"进入下一天",goalTxt=r.goal?"目标达成 · 领取额外经验":"目标未达成 · 经验照常累计",rank=r.score>=85?"明星交易日":r.score>=65?"节奏稳健":"继续复盘",weeklyText=r.weekly?`${r.weekly.title} ${r.weekly.passed?"通过 · +30 XP":"未通过"}（${r.weekly.value}/${r.weekly.target}）`:`本周考核进行中 · ${weeklySnapshot(r.day).value}/${weeklySnapshot(r.day).target}`,m=r.market||{tenYearBp:0,creditStressBp:0,dr007Bp:0},signed=n=>`${n>=0?"+":""}${n.toFixed(2)}bp`;
+ document.getElementById("result").innerHTML=`<h2>${rank}</h2><p>第 ${r.day} 天收盘复盘 · ${goalTxt}</p><div class="result-grid"><div><small>当日净损益</small><b>${money(r.pnl)}</b></div><div><small>每日评分 · 经验</small><b>${r.score} 分 · +${r.xp} XP</b></div><div><small>今日目标</small><b>${r.mission} ${r.goal?"✓":"未完成"}</b></div><div><small>询价处理 · 客户成交</small><b>${Math.round(r.service*100)}% · ${r.rfqFilled} 笔</b></div><div><small>本周考核</small><b>${weeklyText}</b></div><div><small>客户关系</small><b>平均 ${averageTrust()}/100 · 回头客成交 ${r.returnWins}</b></div><div><small>收盘 DV01 / 限额</small><b>${money(r.dv01)} / ${money(r.riskLimit)}</b></div><div><small>可用资金 · 持仓</small><b>${money(S.cash)} · ${Object.keys(S.bonds).filter(k=>position(k)!==0).length} 只债券</b></div></div><div class="local-note">今日市场变化：10Y ${signed(m.tenYearBp)} · 信用压力 ${m.creditStressBp>=0?"+":""}${m.creditStressBp.toFixed(1)}bp · DR007 ${signed(m.dr007Bp)}。这些变化与持仓净损益使用同一组合成行情路径。</div><div class="archive-actions"><button class="secondary" id="openArchiveFromResult">生涯档案</button><button class="primary" id="continueCampaign">${button}</button></div>`;
+ document.getElementById("overlay").classList.add("on");document.getElementById("continueCampaign").onclick=r.day>=CAMPAIGN_DAYS?showFinalReport:advanceCampaign;document.getElementById("openArchiveFromResult").onclick=showProfile;
+}
+function resumeSavedScreen(){
+ if(C.screen==="prep")showPrep(true);else if(C.screen==="upgrade")showUpgrade(true);else if(C.screen==="daily-result")renderDailyResult();else if(C.screen==="final-report")showFinalReport();else if(C.screen==="case-library")showCaseLibrary();else if(C.screen==="case-question")showCase(C.activeCaseId);else if(C.screen==="case-result")renderCaseResult();else document.getElementById("overlay").classList.remove("on");render();
+}
+function showProfile(){
+  const recent=C.history.slice(-8).reverse();
+ const rows=recent.map(x=>`<tr><td>第 ${x.day} 天</td><td>${money(x.pnl)}</td><td>${x.fills||0} 笔</td><td>${x.score} 分</td><td>${x.mission||"每日委托"} · ${x.goal?"✓":"—"}</td></tr>`).join("")||`<tr><td colspan="5">还没有完成的交易日。</td></tr>`;
+ const relationRows=clients.map(name=>{const r=relation(name),style=clientStyles[name];return `<tr><td>${name}</td><td>${style.tag}</td><td><span class="trust-meter"><i style="width:${r.trust}%"></i></span>${r.trust}</td><td>${r.wins} / ${r.requests}</td><td>${r.returnWins}</td></tr>`}).join("");
+ const archives=Archives.slice(0,12).map(x=>`<details class="archive-row"><summary><span><b>${x.status} · ${x.playedDays}/30 天</b>${new Date(x.savedAt).toLocaleDateString("zh-CN")} · ${x.xp} XP · ${x.upgrades.length} 项永久升级 · 周考核 ${((x.weekHistory||[]).filter(w=>w.passed).length)}/4</span><strong>${money(x.pnl)}</strong></summary><table class="history-table"><thead><tr><th>日期</th><th>损益</th><th>成交</th><th>评分</th><th>目标</th></tr></thead><tbody>${(x.history||[]).map(d=>`<tr><td>第 ${d.day} 天</td><td>${money(d.pnl)}</td><td>${d.fills||0} 笔</td><td>${d.score} 分</td><td>${d.mission||"每日委托"} · ${d.goal?"✓":"—"}</td></tr>`).join("")}</tbody></table>${x.clients?`<div class="local-note">归档时平均客户信任：${Math.round(clients.reduce((sum,n)=>sum+(x.clients[n]?.trust||50),0)/clients.length)}/100</div>`:""}</details>`).join("")||`<div class="local-note">完成或归档一段生涯后，历史会显示在这里。</div>`;
+ document.getElementById("result").innerHTML=`<h2>本机交易员档案</h2><p>${C.profileName||"模拟交易员 001"} · ${saveAvailable?"自动保存到当前浏览器":"当前浏览器无法保存，刷新后可能丢失进度"}</p><div class="result-grid"><div><small>当前生涯</small><b>第 ${C.day} / 30 天 · ${careerRank()}</b></div><div><small>当前生涯损益</small><b>${money(campaignPnl())}</b></div><div><small>完成交易日</small><b>${C.history.length} 天</b></div><div><small>交易经验</small><b>${C.xp} XP</b></div><div><small>平均客户信任</small><b>${averageTrust()} / 100</b></div><div><small>周度考核通过</small><b>${C.weekHistory.filter(w=>w.passed).length} 项</b></div></div><h3 style="font:600 12px var(--sans);margin:16px 0 4px">最近交易日</h3><table class="history-table"><thead><tr><th>日期</th><th>损益</th><th>成交</th><th>评分</th><th>每日目标</th></tr></thead><tbody>${rows}</tbody></table><h3 style="font:600 12px var(--sans);margin:14px 0 4px">机构关系</h3><table class="history-table"><thead><tr><th>客户</th><th>偏好</th><th>信任</th><th>成交 / 询价</th><th>回头成交</th></tr></thead><tbody>${relationRows}</tbody></table><h3 style="font:600 12px var(--sans);margin:14px 0 4px">过往生涯</h3><div class="archive-list">${archives}</div><div class="local-note">${saveAvailable?"进度保存在这台设备的浏览器中，无需注册账号；清除浏览器数据或换设备会移除本机存档。":"存档失败时，进度只保留在当前打开的页面中。若从本地文件打开，请改用浏览器支持的本地服务器地址；仍无法保存时请检查浏览器的站点存储设置。"}</div><div class="archive-actions"><button class="secondary" id="resumeCareer">返回当前生涯</button><button class="primary" id="archiveAndNew">归档并开启新生涯</button></div>`;
+ document.getElementById("overlay").classList.add("on");document.getElementById("resumeCareer").onclick=resumeSavedScreen;document.getElementById("archiveAndNew").onclick=archiveAndNew;
+}
+function archiveAndNew(){
+ const playedDays=C.history.length,completed=playedDays>=CAMPAIGN_DAYS;
+  if(playedDays||S.started){Archives.unshift({savedAt:Date.now(),playedDays,xp:C.xp,pnl:campaignPnl(),upgrades:C.upgrades.slice(),clients:structuredClone(C.clients),weekHistory:C.weekHistory.slice(),creditEpisodeId:C.creditEpisodeId,status:completed?"生涯完成":`第 ${C.day} 天 · 已归档`,history:C.history.slice()});Archives=Archives.slice(0,20)}
+ newDay();
+}
+function finish(){
+ if(!S.started||S.finished)return;S.finished=true;const p=equity()-S.dayStartEquity,riskOk=riskDisciplineOk(),goal=missionDone(p),service=S.rfqIndex/S.rfqs.length,score=40+(goal?35:0)+(p>0?10:0)+(S.rfqIndex>=3?5:0)+(riskOk?10:0),xp=24+Math.round(score*.32),day=C.day,open=S.openingMarket||{tenYear:S.curve["10Y"],creditStressBp:S.creditStressBp,dr007:S.dr007},market={tenYearBp:Number(((S.curve["10Y"]-open.tenYear)*100).toFixed(2)),creditStressBp:Number((S.creditStressBp-open.creditStressBp).toFixed(1)),dr007Bp:Number(((S.dr007-open.dr007)*100).toFixed(2))};
+ if(S.activeOrder){S.log.push({title:"收盘撤单",txt:"未成交委托已撤销；本局未模拟跨日保留挂单。",type:"warn"});S.activeOrder=null}
+  const dayRecord={day,pnl:p,score,xp,goal,fills:S.fillCount,rfqFilled:S.rfqFilled,returnWins:S.returnWins,risk:dv01(),riskOk,service,mission:S.mission.title,avgTrust:averageTrust(),market};C.history.push(dayRecord);
+ let weekly=null;if(day%7===0&&day<29){const mandate=weeklyMandate(day),records=C.history.filter(x=>x.day>=mandate.from&&x.day<=mandate.to),value=weeklyValue(mandate,records),passed=value>=mandate.target;weekly={week:mandate.week,title:mandate.title,value,target:mandate.target,passed,bonusXp:passed?30:0};C.weekHistory.push(weekly)}
+  const weeklyBonus=weekly?.bonusXp||0;C.xp+=xp+weeklyBonus;C.lastResult={day,pnl:p,score,xp,weeklyBonus,weekly,goal,service,rfqFilled:S.rfqFilled,returnWins:S.returnWins,dv01:dv01(),riskLimit:riskLimit(),mission:S.mission.title,market};C.screen="daily-result";renderDailyResult();render();
+}
+function refreshControls(){
+ if(S.venue==="interbank"){
+  const r=S.rfqs[S.rfqIndex];if(!r)return;const edge=Number(document.getElementById("ibEdge").value),portion=Number(document.getElementById("ibSize").value)/100,b=S.bonds[r.key],px=Number((b.clean+(r.side==="buy"?edge:-edge)*IB_STEP).toFixed(3)),p=quoteProbability(r,edge,portion);
+  document.getElementById("ibQuote").textContent=price(px);document.getElementById("edgeLabel").textContent=`${edge>0?"+":""}${edge} 档`;document.getElementById("sizeLabel").textContent=faceText(Math.round(r.face*portion));document.getElementById("ibDirty").textContent=price(px+b.accrued);document.getElementById("ibProb").textContent=`${Math.round(p*100)}%`;
+ }else{
+  const side=document.querySelector("[data-side].selected")?.dataset.side||"buy",offset=Number(document.getElementById("exOffset").value),b=S.bonds.shGov,px=Number((b.clean+(side==="buy"?1:-1)*offset*EX_TICK).toFixed(3));document.getElementById("exPrice").textContent=price(px);document.getElementById("exOffsetLabel").textContent=`${offset>0?"+":""}${offset} tick`;
+ }
+}
+document.addEventListener("click",e=>{
+ if(!S.started||S.finished)return;
+ const venue=e.target.closest("[data-venue]");if(venue){S.venue=venue.dataset.venue;render();return}
+ const side=e.target.closest("[data-side]");if(side){document.querySelectorAll("[data-side]").forEach(x=>x.classList.remove("selected","buy","sell"));side.classList.add("selected",side.dataset.side);side.classList.add(side.dataset.side);S.draft.exSide=side.dataset.side;render();return}
+  const action=e.target.closest("[data-action]")?.dataset.action;if(!action)return;
+  if(action==="quote")quote();if(action==="pass-rfq")passRFQ();if(action==="place-order")placeOrder();if(action==="exchange-flow")marketFlow();if(action==="cancel-order")cancelOrder();
+});
+ document.addEventListener("input",e=>{const fields={ibEdge:"ibEdge",ibSize:"ibSize",exOffset:"exOffset"};if(fields[e.target.id]){S.draft[fields[e.target.id]]=Number(e.target.value);refreshControls();saveGame()}});
+ document.addEventListener("change",e=>{if(e.target.id==="exQty"){S.draft.exQty=Number(e.target.value);renderExchange();saveGame()}});
+ document.getElementById("profile").addEventListener("click",showProfile);document.getElementById("closeDay").addEventListener("click",finish);
+ if(loadGame()){render();resumeSavedScreen()}else newDay();
+})();
+</script>
+</body>
+</html>
