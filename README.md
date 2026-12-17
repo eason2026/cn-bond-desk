@@ -1,22 +1,20 @@
-# Mid-Session: 30 Days as a Chinese Bond Trader
+# 盘中：30 天中国债券交易员模拟
 
-**English** | [中文](README.zh.md)
+**版本：1.0.0 · 2026-12-14**
 
-**Version: 1.0.0 · 2026-12-14**
+一款独立制作的浏览器模拟游戏。玩家在虚构券商固收自营台经历 30 个交易日，处理中国银行间债券询价和交易所国债限价委托。行情、机构、债券代码、信用事件冲击和成交概率都是合成数据，不连接真实市场。
 
-A stand-alone browser simulation game. You spend 30 trading days on the fixed-income proprietary desk of a fictional securities firm, handling interbank bond quote requests (RFQ) and exchange-listed CGB limit orders. Market prints, institutions, bond codes, credit-event shocks and fill probabilities are all synthetic; the game does not connect to any real market.
+![银行间询价界面](preview-interbank.png)
 
-![Interbank RFQ screen](preview-interbank.png)
+玩法边界和市场状态流转见[玩法与市场模型规格](GAMEPLAY_SPEC.md)，本版变更见[更新记录](CHANGELOG.md)。
 
-Gameplay boundaries and the market state machine are documented in [Gameplay and market model spec](GAMEPLAY_SPEC.md) (Chinese); changes in this release are in [Changelog](CHANGELOG.md) (Chinese).
+## 开始游玩
 
-## Getting started
+1. 下载或克隆整个项目目录，保持 `index.html`、`market-engine.js` 和 `case-library.js` 在同一目录。
+2. 用现代浏览器打开 `index.html`。游戏不需要安装依赖、账号或网络连接。
+3. 页面右上角显示“本机自动保存”时，当前生涯和案例记录会保存到这个浏览器的本机存储中。
 
-1. Download or clone the whole project directory, keeping `index.html`, `market-engine.js` and `case-library.js` in the same directory.
-2. Open `index.html` in a modern browser. No dependencies, accounts or network connection needed.
-3. When "saved locally" appears in the top-right corner, the current career and case records are saved to this browser's local storage.
-
-Some browsers restrict storage for local files opened directly. If the page shows "storage unavailable", start a local static server in the project directory and open `http://localhost:8000`:
+某些浏览器对直接打开的本地文件限制存储。如果页面显示“存档不可用”，可以在项目目录启动一个本地静态服务器，再访问 `http://localhost:8000`：
 
 ```sh
 # Windows
@@ -26,56 +24,56 @@ py -m http.server 8000
 python3 -m http.server 8000
 ```
 
-This is only an optional way to run it; the game itself does not depend on Python. A career saved by an older version is migrated on the first successful save, keeping its history. Saves may be kept separately when the browser, user profile, URL or project path changes; clearing browser data deletes the local save. There is no cloud account or cross-device sync.
+这只是可选启动方式；游戏本身不依赖 Python。旧版本机生涯会在首次成功保存时迁移，并保留历史记录。浏览器、用户配置、访问地址或项目路径变化时，存档可能分开保存；清除浏览器数据会删除本机存档。没有云端账号或跨设备同步。
 
-## The 30-day loop
+## 30 日循环
 
-1. **Pre-open prep**: pick one of broker calls, curve review, risk plan; check the daily objective.
-2. **Intraday trading**: handle 4 interbank RFQs, or switch to the exchange to submit limit orders, advance the market tape, or cancel orders.
-3. **Close and settlement**: review P&L, fills, risk and objective progress; cash, positions and client relationships carry over to the next day.
-4. **Stage progression**: newcomer shadowing → independent quoting → portfolio review; every 5 trading days you may pick one permanent upgrade.
-5. **Career rating**: weekly objectives add extra challenge; after 30 days a rating is generated from returns, risk discipline, client relationships and weekly reviews.
+1. **盘前准备**：从联系经纪、曲线复盘、风控预案中选一项，并查看每日目标。
+2. **盘中交易**：处理 4 笔银行间 RFQ，也可切换到交易所提交限价单、推进市场流或撤单。
+3. **收盘结算**：查看损益、成交、风险和目标进度；现金、持仓和客户关系延续到下一天。
+4. **阶段成长**：经历新人跟盘、独立报价和组合考核；每完成 5 个交易日可选择一项永久升级。
+5. **生涯评价**：周度目标提供额外挑战，30 日结束后按收益、风险纪律、客户关系和周度考核生成评级。
 
-## Chinese bond market gameplay
+## 中国债券市场玩法
 
-- **Interbank**: handle synthetic RFQs in government bonds and policy-bank bonds; choose clean price and reply size; client rules plus random noise decide whether a trade fills.
-- **Exchange**: submit limit orders on a simplified SSE public-issuance CGB order book. The model shows queue position, partial fills, cancels and a simulated market tape; at most 6 related actions per day.
-- **Unified synthetic market state**: market impulses update the 1Y / 5Y / 10Y yield nodes, DR007, a credit-stress gauge and buy/sell flow. The curve, bond prices, trading book and close review all read from the same state.
-- **Credit-event transmission**: in each career a four-day synthetic episode is drawn at random on days 11–14, walking through property-issuer liquidity, LGFV refinancing, industrial guarantee disputes or extension/restructuring news and how they transmit differently into the rates market. The player trades rates only; CS01 is not computed.
-- **Case drills**: optional practice on duration and price sensitivity, interbank RFQ, exchange book liquidity, and credit-event transmission to rates. Cases are fixed and repeatable and do not affect career scores.
-- **Career archive**: review daily records, institution relationships and past careers; archive the current progress before starting a new career.
+- **银行间**：处理国债和政策性金融债的合成 RFQ 询价，选择净价和回复数量；客户规则与随机波动共同决定是否成交。
+- **交易所**：在简化的上交所公开发行国债盘口上提交限价委托。模型展示队列、部分成交、撤单和模拟市场流；每日最多进行 6 次相关操作。
+- **统一合成市场状态**：市场脉冲更新 1Y、5Y、10Y 收益率节点、DR007、信用压力指标和买卖流向。曲线、债券价格、交易盘口和收盘复盘从同一状态读取。
+- **信用事件传导**：每段生涯在第 11–14 天随机抽取一个四日合成专题，演练地产主体流动性、城投再融资、产业担保争议或展期重组信息对利率债市场的不同传导路径。玩家只交易利率债，不计算 CS01。
+- **案例练习**：可选练习久期与价格敏感度、银行间 RFQ、交易所盘口流动性、信用事件对利率债的传导。案例固定、可重复，不改变生涯成绩。
+- **生涯档案**：查看每日记录、机构关系和过往生涯；开启新生涯前可归档当前进度。
 
-## Scope of simplification
+## 简化范围
 
-- All market prints, institutions, bond codes, event paths and fill probabilities are synthetic teaching assumptions — not historical prices, real client behaviour or trading forecasts.
-- Price changes use a first-order duration approximation; convexity, real cash flows, actual coupon dates, day-count conventions and settlement cycles are not modelled. Accrued interest is a fixed simulated value.
-- Interbank quote tiers, client acceptance ranges and fill rates are game parameters. The exchange order book and matching are a simplified teaching model, not a replica of any exchange system.
-- The credit-stress gauge is not a credit spread, default probability or rating transition; this version does not model credit-bond valuation, repo financing, guarantee structures or cross-market custody transfer.
-- Rule sources are for market background and do not imply the game implements those rules in full. The game is not investment advice and connects to no market-data or trading system.
+- 所有行情、机构、债券代码、事件路径和成交概率均为合成教学设定，不是历史行情、真实客户行为或交易预测。
+- 价格变化按久期一阶近似计算；没有模拟凸性、真实现金流、实际付息日期、计息基础或结算周期。应计利息为固定模拟值。
+- 银行间报价档位、客户接受区间和成交率是游戏参数。交易所订单簿与撮合也是简化教学模型，不是交易所系统复刻。
+- 信用压力指标不是信用利差、违约概率或评级迁移；本版不模拟信用债估值、回购融资、担保结构或跨市场转托管。
+- 规则来源用于理解市场背景，不表示游戏已完整实现相关规则。游戏不提供投资建议，不接入行情或交易系统。
 
-## Project files
+## 项目文件
 
-| File | Purpose |
+| 文件 | 用途 |
 | --- | --- |
-| `index.html` | Game page, trading rounds, career, saves and UI |
-| `market-engine.js` | Synthetic market events, yield curve, bond prices and tape direction |
-| `case-library.js` | Fixed-scenario teaching cases |
-| `GAMEPLAY_SPEC.md` | Gameplay and market-model specification (Chinese) |
-| `CHANGELOG.md` | Version history (Chinese) |
-| `preview-*.png` | UI preview images |
+| `index.html` | 游戏页面、交易回合、生涯、存档与界面 |
+| `market-engine.js` | 合成市场事件、收益率曲线、债券价格和市场流方向 |
+| `case-library.js` | 固定情景教学案例 |
+| `GAMEPLAY_SPEC.md` | 玩法和市场模型规格 |
+| `CHANGELOG.md` | 版本更新记录 |
+| `preview-*.png` | 界面预览图 |
 
-## Rules and events references
+## 规则与事件参考
 
-The public sources below were used for market background and event-type research. All numbers and scenarios in the game are synthesised by the project and do not copy any real price path.
+以下公开资料用于市场背景和事件类型研究。游戏中的数值和情景均由项目自行合成，未复制真实行情路径。
 
-- [ChinaMoney: interbank bond products and trading methods](https://www.chinamoney.org.cn/chinese/mgbbcphjy/)
-- [ChinaMoney: notice on the 2026 revision of the Interbank Market Bond Trading Rules](https://www.chinamoney.org.cn/chinese/bbzqscjbgz/20260403/3309686.html)
-- [Shanghai Stock Exchange: Bond Trading Business Guide No. 1 (revised August 2026)](https://www.sse.com.cn/lawandrules/guide2025/zqznlc/c/c_20260821_10829597.shtml)
-- [China Bond Market Reform and Development Report (2025): interbank trading mechanisms](https://www.nafmii.org.cn/yj/scyjyfx/yjbg/202504/202504/P020250423400963204063.pdf)
-- [Lianhe Ratings: property issuers and related debt rating watch (public, 2026-11-04)](https://www.lhratings.com/uploads/file/20261111/g5116cbe293_202611110958456af3cbd52e190.pdf)
-- [CSC trustee report: issuer offshore rating changes (public, 2026-11-10)](https://static.cninfo.com.cn/finalpage/2026-11-12/1225668469.PDF)
-- [Lianhe Ratings: issuer and related debt rating changes (public, 2026-12-11)](https://static.cninfo.com.cn/finalpage/2026-12-11/1225721472.PDF)
+- [中国货币网：本币交易系统债券产品与交易方式](https://www.chinamoney.org.cn/chinese/mgbbcphjy/)
+- [中国货币网：2026 年修订的《全国银行间市场债券交易规则》发布通知](https://www.chinamoney.org.cn/chinese/bbzqscjbgz/20260403/3309686.html)
+- [上海证券交易所：债券交易业务指南第 1 号（2026 年 8 月修订）](https://www.sse.com.cn/lawandrules/guide2025/zqznlc/c/c_20260821_10829597.shtml)
+- [中国债券市场改革发展报告（2025）：银行间交易机制说明](https://www.nafmii.org.cn/yj/scyjyfx/yjbg/202504/202504/P020250423400963204063.pdf)
+- [联合资信：地产主体及相关债项评级观察（公开资料，2026-11-04）](https://www.lhratings.com/uploads/file/20261111/g5116cbe293_202611110958456af3cbd52e190.pdf)
+- [中信建投受托管理报告：发行人境外评级调整（公开资料，2026-11-10）](https://static.cninfo.com.cn/finalpage/2026-11-12/1225668469.PDF)
+- [联合资信：主体及相关债项评级调整（公开资料，2026-12-11）](https://static.cninfo.com.cn/finalpage/2026-12-11/1225721472.PDF)
 
-## License
+## 许可
 
-The project code and the project's own UI screenshots are released under the [MIT License](LICENSE). The rules, reports, trademarks and other external material linked above remain with their respective owners; they are provided as reference links only and are not re-published with the project.
+本项目代码和项目自有界面截图按 [MIT 许可证](LICENSE)发布。上方链接的规则、报告、商标及其他外部资料仍归各自权利人所有；它们仅作为参考链接，不随项目重新发布。
